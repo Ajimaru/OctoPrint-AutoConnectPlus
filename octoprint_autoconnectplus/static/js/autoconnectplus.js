@@ -18,11 +18,13 @@ $(function () {
 
         new PNotify({
             title: "AutoConnectPlus error",
-            text: plugins.join(" and ") + " is also enabled. Disable " +
+            text:
+                plugins.join(" and ") +
+                " is also enabled. Disable " +
                 "one of the reconnect plugins to prevent competing " +
                 "reconnect attempts.",
             type: "error",
-            hide: false,
+            hide: false
         });
         portRetryWarningShown = true;
     }
@@ -69,6 +71,6 @@ $(function () {
     OCTOPRINT_VIEWMODELS.push({
         construct: AutoConnectPlusViewModel,
         dependencies: ["settingsViewModel"],
-        elements: ["#settings_plugin_autoconnectplus"],
+        elements: ["#settings_plugin_autoconnectplus"]
     });
 });

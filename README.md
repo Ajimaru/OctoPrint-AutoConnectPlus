@@ -132,9 +132,9 @@ git clone https://github.com/ajimaru/OctoPrint-AutoConnectPlus.git
 cd OctoPrint-AutoConnectPlus
 python -m venv .venv && source .venv/bin/activate
 pip install "OctoPrint>=1.11" -e ".[dev]"
+pre-commit install   # lint and format hooks, the same ones CI runs
 
-pytest             # run the unit tests
-ruff check .       # lint
+pytest               # run the unit tests
 ```
 
 The tests mock OctoPrint's printer and the connector framework, so they run against
