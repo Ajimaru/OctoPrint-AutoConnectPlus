@@ -543,7 +543,7 @@ class AutoConnectPlusPlugin(
                 current=self._plugin_version,
                 pip=(
                     "https://github.com/ajimaru/OctoPrint-AutoConnectPlus"
-                    "/archive/{target}.zip"
+                    "/archive/{target_version}.zip"
                 ),
             )
         )

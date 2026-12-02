@@ -74,15 +74,15 @@ plugins can compete to reconnect the same printer.
 
 ## Installation
 
-Install via the OctoPrint Plugin Manager using a URL.
-
-**Latest release** (recommended) — always points at the newest stable release:
+In OctoPrint, open **Settings → Plugin Manager → Get More…**, paste this URL
+under **… from URL**, click **Install** and restart OctoPrint:
 
 ```text
 https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/releases/latest/download/OctoPrint-AutoConnectPlus-latest.zip
 ```
 
-Pre-releases and older versions are on the
+The link always installs the newest stable release; updates then arrive through
+OctoPrint's Software Update. Pre-releases and older versions are on the
 [releases page](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/releases).
 
 ## Configuration
