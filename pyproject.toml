@@ -23,7 +23,7 @@ dependencies = []
 [project.optional-dependencies]
 dev = [
     "pytest",
-    "ruff",
+    "pre-commit",
 ]
 
 [tool.setuptools]
@@ -46,24 +46,3 @@ Source = "https://github.com/ajimaru/OctoPrint-AutoConnectPlus"
 testpaths = ["tests"]
 # Import the plugin from the repository, not from an installed copy.
 pythonpath = ["."]
-
-[tool.ruff]
-target-version = "py39"
-# Match the IDE linters' (flake8/pycodestyle) default so all tools agree.
-line-length = 79
-extend-exclude = ["dist", "extras"]
-
-[tool.ruff.lint]
-select = [
-    "E",   # pycodestyle errors
-    "W",   # pycodestyle warnings
-    "F",   # pyflakes
-    "I",   # import sorting
-    "B",   # bugbear
-    "UP",  # pyupgrade
-    "SIM", # simplifications
-]
-
-[tool.ruff.lint.isort]
-# Match the existing import grouping: OctoPrint after third-party.
-known-first-party = ["octoprint_autoconnectplus"]
