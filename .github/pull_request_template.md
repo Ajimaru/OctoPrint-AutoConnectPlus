@@ -1,23 +1,20 @@
-## What does this change?
+## What and why
 
-<!-- A short description of the change. If a linked issue already covers it, just link it. -->
-
-Closes #
+<!-- What changes and why. Link the issue if there is one: Closes #123 -->
 
 ## Type of change
 
 - [ ] Bug fix
 - [ ] New feature
+- [ ] Breaking change
 - [ ] Documentation
-- [ ] Refactoring / maintenance
-- [ ] CI
+- [ ] Maintenance (refactoring, CI, dependencies)
 
 ## How was it tested?
 
-<!-- Which OctoPrint version, which printer connection, and what you checked. -->
+<!-- OctoPrint version, your setup (printer, connection, OS), and what you checked. -->
 
 ## Checklist
 
-- [ ] Existing settings keep working, or the change explains what users need to do
-- [ ] README updated, if the change affects it
-- [ ] Translations updated with `pybabel` (extract, update, compile), if UI strings changed
+- [ ] Works on OctoPrint 1.x and 2.x (serial and connector path)
+- [ ] New UI strings translated (de)
