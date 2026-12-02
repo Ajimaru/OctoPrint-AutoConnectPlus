@@ -598,7 +598,7 @@ __plugin_description__ = (
 )
 __plugin_url__ = "https://github.com/ajimaru/OctoPrint-AutoConnectPlus"
 __plugin_license__ = "AGPL-3.0-or-later"
-__plugin_pythoncompat__ = ">=3.9,<4"
+__plugin_pythoncompat__ = ">=3.9,<3.16"
 
 # Single source of truth is pyproject.toml; read it back from the installed
 # package metadata so the version is never duplicated by hand.
