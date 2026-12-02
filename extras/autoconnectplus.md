@@ -31,7 +31,7 @@ compatibility:
   # No OS restriction: serial (pyserial) and the TCP-based connectors work on
   # all platforms OctoPrint runs on.
 
-  python: ">=3.9,<4"
+  python: ">=3.9,<3.16"
 ---
 
 OctoPrint can auto-connect **once** on startup, but it does not retry if that
