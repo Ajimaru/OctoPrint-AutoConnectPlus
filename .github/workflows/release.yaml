@@ -102,9 +102,11 @@ jobs:
             echo "::error::Could not parse version from pyproject.toml"
             exit 1
           fi
-          echo "tag=$tag"            >> "$GITHUB_OUTPUT"
-          echo "norm_tag=$norm_tag"  >> "$GITHUB_OUTPUT"
-          echo "pkg=$pkg"            >> "$GITHUB_OUTPUT"
+          {
+            echo "tag=$tag"
+            echo "norm_tag=$norm_tag"
+            echo "pkg=$pkg"
+          } >> "$GITHUB_OUTPUT"
           # Mark RC/alpha/beta/dev tags as prereleases.
           if echo "$pkg" | grep -qiE '(a|b|c|rc|alpha|beta|dev)[0-9]*$'; then
             echo "prerelease=true"  >> "$GITHUB_OUTPUT"
