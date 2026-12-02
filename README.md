@@ -76,12 +76,14 @@ plugins can compete to reconnect the same printer.
 
 Install via the OctoPrint Plugin Manager using a URL.
 
-**Latest release** (recommended) — always points at the newest release, which may be a
-prerelease (e.g. an `-rc`) until the first stable version is out:
+**Latest release** (recommended) — always points at the newest stable release:
 
 ```text
-https://github.com/ajimaru/OctoPrint-AutoConnectPlus/releases/download/latest/OctoPrint-AutoConnectPlus-latest.zip
+https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/releases/latest/download/OctoPrint-AutoConnectPlus-latest.zip
 ```
+
+Pre-releases and older versions are on the
+[releases page](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/releases).
 
 ## Configuration
 
@@ -147,9 +149,8 @@ existing languages.
 
 **Releases:** bump `version` in [`pyproject.toml`](pyproject.toml) (single source of
 truth — the plugin reads it from package metadata at runtime), then push a matching
-tag such as `v0.2.0`. The release workflow verifies tag and version match, smoke-tests
-the wheel against OctoPrint 1.x and 2.x, publishes the GitHub release and updates the
-rolling `latest` release behind the stable install URL above.
+tag such as `v0.2.0`. The release workflow checks that tag and version match and
+creates a draft release with the wheel, sdist and plugin zip; publish it by hand.
 
 ## Credits
 
