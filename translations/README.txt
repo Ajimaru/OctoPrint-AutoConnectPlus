@@ -20,10 +20,3 @@ Copy the compiled .po/.mo there, e.g.:
     mkdir -p octoprint_autoconnectplus/translations/de/LC_MESSAGES
     cp translations/de/LC_MESSAGES/messages.{po,mo} \
        octoprint_autoconnectplus/translations/de/LC_MESSAGES/
-
-Note: the babel.cfg in this repo still lists the legacy Jinja2 extension names
-(jinja2.ext.autoescape / with_) for compatibility with OctoPrint's own Babel
-setup. With a newer standalone Jinja2 these are built-in; if extraction fails,
-extract with a minimal config containing only:
-    [python: */**.py]
-    [jinja2: */**.jinja2]
