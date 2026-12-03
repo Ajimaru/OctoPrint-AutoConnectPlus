@@ -1,4 +1,14 @@
-# OctoPrint-AutoConnectPlus
+<!-- markdownlint-disable MD033 MD041 -->
+<p align="center">
+  <img
+    src="assets/img/autoconnectplus.svg"
+    alt="AutoConnectPlus logo"
+    width="64"
+    height="64"
+  />
+</p>
+<h1 align="center">OctoPrint-AutoConnectPlus</h1>
+<!-- markdownlint-enable MD033 MD041 -->
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.9--3.15-blue?style=flat-square&logo=python&logoColor=white)](https://python.org)
@@ -157,6 +167,10 @@ creates a draft release with the wheel, sdist and plugin zip; publish it by hand
 - Original [OctoPrint-PortRetryPlus](https://github.com/hprombex/OctoPrint-PortRetryPlus)
   by **hprombex**.
 - Earlier work and inspiration from [OctoPrint-PortRetry](https://github.com/vehystrix/OctoPrint-PortRetry) credited to **vehystrix**.
+
+## Code of Conduct
+
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
 
 ## License
 
