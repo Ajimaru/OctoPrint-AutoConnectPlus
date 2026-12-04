@@ -6,7 +6,8 @@
 """AutoConnectPlus OctoPrint plugin.
 
 Auto-(re)connects the printer over serial, Moonraker or Bambu connectors,
-retrying on a configurable interval with exponential backoff.
+retrying on a configurable interval and skipping one more interval after each
+failed attempt (at most 15).
 """
 
 from __future__ import annotations
