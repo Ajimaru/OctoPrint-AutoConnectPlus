@@ -11,6 +11,11 @@
 $(function () {
     var portRetryWarningShown = false;
 
+    /**
+     * Show a permanent error toast about competing reconnect plugins, once per page load.
+     *
+     * @param {string[]} plugins - Names of the enabled PortRetry plugins.
+     */
     function showPortRetryWarning(plugins) {
         if (portRetryWarningShown || typeof PNotify === "undefined") {
             return;
@@ -29,6 +34,7 @@ $(function () {
         portRetryWarningShown = true;
     }
 
+    /** Ask the plugin API whether PortRetry or PortRetryPlus is enabled and warn if so. */
     function checkPortRetryConflict() {
         OctoPrint.simpleApiGet("autoconnectplus").done(function (data) {
             if (data.portretry_plugins && data.portretry_plugins.length) {
@@ -37,6 +43,11 @@ $(function () {
         });
     }
 
+    /**
+     * View model behind the settings dialog: shows the detected connection.
+     *
+     * @param {Array} parameters - Injected settingsViewModel.
+     */
     function AutoConnectPlusViewModel(parameters) {
         var self = this;
 
@@ -45,6 +56,7 @@ $(function () {
         self.detectedLabel = ko.observable("");
         self.detectedTarget = ko.observable("");
         self.detectedWarning = ko.observable("");
+        /** Reload the detected connection (label, target, warning) from the plugin API. */
         self.refreshDetected = function () {
             OctoPrint.simpleApiGet("autoconnectplus").done(function (data) {
                 self.detectedLabel(data.label || "");
@@ -56,6 +68,7 @@ $(function () {
             });
         };
 
+        /** OctoPrint callback: refresh the detected connection whenever the dialog opens. */
         self.onSettingsShown = function () {
             self.refreshDetected();
         };
@@ -63,6 +76,7 @@ $(function () {
         // Check on login, not only when the user opens the settings dialog.
         // Not at DOM-ready: the client's base URL is not set yet then
         // (requests go to /undefined/api/...) and the API needs a session.
+        /** OctoPrint callback: check for competing reconnect plugins after login. */
         self.onUserLoggedIn = function () {
             checkPortRetryConflict();
         };
