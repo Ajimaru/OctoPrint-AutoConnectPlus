@@ -1,86 +1,50 @@
 <!-- markdownlint-disable MD033 MD041 -->
 <p align="center">
-  <img
-    src="assets/img/autoconnectplus.svg"
-    alt="AutoConnectPlus logo"
-    width="64"
-    height="64"
-  />
+  <img src="assets/img/autoconnectplus.svg" alt="OctoPrint‑AutoConnectPlus icon" width="96" />
 </p>
-<h1 align="center">OctoPrint-AutoConnectPlus</h1>
+<h1 align="center">OctoPrint‑AutoConnectPlus</h1>
 <!-- markdownlint-enable MD033 MD041 -->
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.9--3.15-blue?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![License](https://img.shields.io/github/license/Ajimaru/OctoPrint-AutoConnectPlus?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.9--3.15-blue?style=flat-square&logo=python&logoColor=white)](https://www.python.org)
 [![OctoPrint](https://img.shields.io/badge/OctoPrint-1.10.0%2B-blue?style=flat-square&logo=octoprint&logoColor=white)](https://octoprint.org)
-[![Latest Release](https://img.shields.io/github/v/release/Ajimaru/OctoPrint-AutoConnectPlus?sort=semver&style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Ajimaru/OctoPrint-AutoConnectPlus?sort=semver&style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/releases/latest)
+[![Pre-release](https://img.shields.io/github/v/release/Ajimaru/OctoPrint-AutoConnectPlus?include_prereleases&sort=semver&label=pre-release&style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/releases)
 [![Downloads](https://img.shields.io/github/downloads/Ajimaru/OctoPrint-AutoConnectPlus/total?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/releases)
 [![Made with Love](https://img.shields.io/badge/made_with-%E2%9D%A4%EF%B8%8F-ff69b4?style=flat-square)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus)
-[![CI](https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-AutoConnectPlus/ci.yml?branch=main&label=CI&style=flat-square&logo=githubactions&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/actions/workflows/ci.yml)
 
-Automatically (re)connect your printer in OctoPrint — not only over **serial**, but
-also through the OctoPrint 2.0 **connector framework** for **Moonraker (Klipper)**,
-**Bambu** and any other registered connector.
+**Keeps your printer connected: retries until it connects and reconnects after every disconnect.**\
+**Works over serial and through OctoPrint 2.0 connectors such as Moonraker and Bambu.**
+
+<!-- markdownlint-disable MD033 -->
+<p align="center">
+  <img src="assets/img/settings.png" width="640" alt="AutoConnectPlus settings with the detected connection">
+  <br>
+  <em>Settings – the connection to keep alive comes straight from OctoPrint</em>
+</p>
+
+<!-- markdownlint-enable MD033 -->
+
+## Highlights
+
+- 🔁 **Retry until connected** – keeps trying on a configurable interval while the printer is offline
+- 🔌 **Reconnect after disconnects** – starts again automatically on every `Disconnected` event
+- 🌐 **Serial and connectors** – serial on OctoPrint 1.x and 2.x, Moonraker, Bambu and any other 2.0 connector
+- 🧭 **Nothing to configure twice** – reuses OctoPrint's preferred connection
+- 🤫 **Quiet when offline** – checks reachability first and backs off after failed attempts
+- ⚠️ **Conflict warning** – detects PortRetry and PortRetryPlus running at the same time
+
+## About this fork
+
+Forked from [hprombex/OctoPrint-PortRetryPlus](https://github.com/hprombex/OctoPrint-PortRetryPlus) by **hprombex**,\
+based on the original [OctoPrint-PortRetry](https://github.com/vehystrix/OctoPrint-PortRetry) by **vehystrix**.
 
 > [!NOTE]
-> **About this project.** I built this for my own printer setup with AI, and if
-> it helps others, even better. I have tested it to the best of my knowledge and
-> ability, and every change is backed by an automated test suite, CI, and
-> security scans (Bandit, CodeQL). Disclosed here per the OctoPrint plugin guidelines.
-> Issues and PRs are welcome.
-
-AutoConnectPlus is a fork of
-[OctoPrint-PortRetryPlus](https://github.com/hprombex/OctoPrint-PortRetryPlus) that
-keeps its proven retry/timer logic and extends it to the modern connector API.
-
-## How it works
-
-OctoPrint can auto-connect **once** on startup, but it does **not** retry if that
-attempt fails, and it does **not** reconnect after a disconnect. On **OctoPrint 2.0+**
-this applies to your *preferred* connection (the connector and its parameters); on
-**OctoPrint 1.x** it applies to the classic serial connection.
-
-AutoConnectPlus fills exactly that gap on both — keeping a printer connected by
-retrying until it succeeds, and reconnecting automatically after any disconnect:
-
-- A `RepeatedTimer` runs while the printer is disconnected and retries on a
-  configurable interval.
-- It reuses **OctoPrint's own preferred connection** — connector and parameters are
-  read from `printerConnection.preferred`, so whatever you set up in OctoPrint's
-  connection dialog (serial, Moonraker, Bambu, ...) is what gets reconnected. **There
-  is nothing to configure twice.**
-- For connector types it checks `connection_preconditions_met` and probes the host's
-  TCP port before each attempt, so an offline printer is skipped quietly (the timer
-  just keeps waiting) instead of flooding the log.
-- When a connect is actually attempted but keeps failing, the retry rate backs off
-  progressively, so a misconfigured connection doesn't hammer the log every interval.
-- For serial it keeps the original PortRetryPlus behaviour, including the optional
-  forced port when OctoPrint's serial port is unset or `AUTO`. Whether the port is
-  present is checked **without opening it** — no DTR toggle, so boards that reset on
-  serial open (Arduino-style) are not reset twice per attempt. Symlinked ports
-  (`/dev/serial/by-id/...`, udev aliases) are resolved before matching.
-- Event-driven: the retry timer starts on `Disconnected` and stops on `Connected`.
-
-OctoPrint stores a single preferred connection, so there is never any ambiguity. If
-it is missing or incomplete (or the matching connector plugin is not installed), the
-plugin simply keeps waiting and logs the reason once instead of every interval.
-
-**Only one reconnect plugin should be active.** AutoConnectPlus detects the original
-`PortRetry` plugin (`portretry`, by vehystrix) and the `PortRetryPlus` fork
-(`portretryplus`, by hprombex). If either one is enabled at the same time, AutoConnectPlus
-shows a permanent error toast as soon as the OctoPrint interface loads, because both
-plugins can compete to reconnect the same printer.
-
-## Requirements
-
-- **Serial** mode works on any reasonably recent OctoPrint (1.x included), where it
-  behaves like classic PortRetryPlus.
-- **Moonraker / Bambu** (and other connectors) require **OctoPrint 2.0+** (the
-  connector framework) and the matching connector plugin installed:
-  - [OctoPrint-MoonrakerConnector](https://github.com/OctoPrint/OctoPrint-MoonrakerConnector)
-  - [OctoPrint-BambuConnector](https://github.com/OctoPrint/OctoPrint-BambuConnector)
-    (which provides the `bpm` / bambu-printer-manager dependency — AutoConnectPlus does
-    **not** install it itself).
+> I maintain this fork for my own printer setup with the help of
+> AI, and if it helps others, even better. I have tested my changes to the best of my
+> knowledge and ability; every change runs through an automated test suite, CI and security scanning
+> (CodeQL, secret scanning). Disclosed here per the OctoPrint plugin guidelines. Issues
+> and discussions are welcome.
 
 ## Installation
 
@@ -95,78 +59,13 @@ The link always installs the newest stable release; updates then arrive through
 OctoPrint's Software Update. Pre-releases and older versions are on the
 [releases page](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/releases).
 
-## Configuration
+## Documentation
 
-First set up and connect your printer once via OctoPrint's normal **connection
-dialog** (serial / Moonraker / Bambu / ...). AutoConnectPlus will then reconnect using
-exactly that connection.
+Configuration, usage and development notes live in the **[wiki](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/wiki)**:
 
-Open **Settings → AutoConnectPlus**. It shows the **detected connection** (type and
-target, refreshed every time the dialog opens) and these options:
-
-- **Enable automatic (re)connect** — master switch, on by default. When off, the plugin
-  stays idle and never reconnects.
-- **Retry interval (seconds)** — how often to attempt a reconnect while disconnected.
-- **Forced serial port** — *serial only, optional*. Used only when OctoPrint's serial
-  port is unset or `AUTO`.
-
-The printer profile used is OctoPrint's default profile.
-
-## Troubleshooting
-
-All plugin activity is logged to `octoprint.log`, prefixed with
-`octoprint.plugins.autoconnectplus`.
-
-- **A permanent error toast mentions PortRetry** — disable either AutoConnectPlus,
-  PortRetry, or PortRetryPlus. Only one automatic reconnect plugin should be active;
-  installing both is supported, running both is not.
-- **Nothing reconnects at all** — check that the plugin is enabled in its settings
-  and that the *detected connection* shown there is the one you expect. If a warning
-  is shown instead (no port detected, no preferred connection stored, connector
-  plugin missing), fix that first: connect once via OctoPrint's connection dialog
-  and/or install the matching connector plugin.
-- **The printer is off and the log stays quiet** — that is intentional. While the
-  printer's host or serial port is unreachable, the plugin waits silently (details
-  only appear at `DEBUG` log level) and connects as soon as it comes back.
-- **Retries seem to slow down** — also intentional. Every *failed* connect attempt
-  backs the retry off by one more interval, capped at 15 intervals (~80 s with the
-  default 5 s interval). A successful connect resets the backoff. Persistent
-  problems (e.g. a missing connector plugin) are logged **once** at error level,
-  then silently retried.
-- **Serial port never resolves** — if OctoPrint's serial port is `AUTO` and the
-  port cannot be detected, set a **forced serial port** in the plugin settings or a
-  concrete port in OctoPrint's connection dialog.
-
-## Development
-
-```bash
-git clone https://github.com/ajimaru/OctoPrint-AutoConnectPlus.git
-cd OctoPrint-AutoConnectPlus
-python -m venv .venv && source .venv/bin/activate
-pip install "OctoPrint>=1.11" -e ".[dev]"
-pre-commit install   # lint and format hooks, the same ones CI runs
-
-pytest               # run the unit tests
-```
-
-The tests mock OctoPrint's printer and the connector framework, so they run against
-both OctoPrint 1.x and 2.x installs; CI covers both generations.
-
-Translations use the standard OctoPrint babel workflow (see
-[`translations/README.txt`](translations/README.txt)). UI strings live in the
-settings template; if you change them, update `translations/messages.pot` and the
-existing languages.
-
-**Releases:** bump `version` in [`pyproject.toml`](pyproject.toml) (single source of
-truth — the plugin reads it from package metadata at runtime), then push a matching
-tag such as `v0.2.0`. The release workflow checks that tag and version match and
-creates a draft release with the wheel, sdist and plugin zip; publish it by hand.
-
-## Credits
-
-- Original [OctoPrint-PortRetryPlus](https://github.com/hprombex/OctoPrint-PortRetryPlus)
-  by **hprombex**.
-- Earlier work and inspiration from [OctoPrint-PortRetry](https://github.com/vehystrix/OctoPrint-PortRetry) credited to **vehystrix**.
+- [Configuration](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/wiki/Configuration) – settings, detected connection and supported connection types
+- [User Guide](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/wiki/User-Guide) – when and how the plugin reconnects, troubleshooting
+- [Development Guide](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/wiki/Development-Guide) – setup, architecture, simple API and code reference
 
 ## Code of Conduct
 
@@ -174,5 +73,67 @@ This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
 
 ## License
 
-Licensed under the **GNU Affero General Public License v3 or later
-(AGPL-3.0-or-later)**, matching the original project. See [LICENSE](LICENSE).
+AGPL-3.0-or-later, matching the original project – see [LICENSE](LICENSE).
+
+## Support
+
+- 🐛 [Issues](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/issues) – bug reports and feature requests
+- 💬 [Discussions](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/discussions) – questions, ideas and show-and-tell
+
+## 100% Badge Coverage
+
+Every status and quality badge of this project, grouped by topic.
+
+<!-- markdownlint-disable MD033 -->
+<details>
+<summary>Show all badges</summary>
+
+### 🏗️ Build & Test
+
+[![CI](https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-AutoConnectPlus/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/actions/workflows/ci.yml?query=branch%3Amain)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-AutoConnectPlus/codeql.yml?branch=main&style=flat-square&label=CodeQL&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/actions/workflows/codeql.yml?query=branch%3Amain)
+[![Release](https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-AutoConnectPlus/release.yaml?style=flat-square&label=release&logo=githubactions&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/actions/workflows/release.yaml)
+[![Wiki sync](https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-AutoConnectPlus/wiki-sync.yml?branch=main&style=flat-square&label=wiki&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/actions/workflows/wiki-sync.yml?query=branch%3Amain)
+
+### 🧪 Code Quality
+
+[![Code style: Ruff](https://img.shields.io/badge/code%20style-ruff-261230?style=flat-square&logo=ruff&logoColor=D7FF64)](https://github.com/astral-sh/ruff)
+[![Imports: isort](https://img.shields.io/badge/%20imports-isort-%231674b1?style=flat-square&labelColor=ef8336&logo=python&logoColor=white)](https://pycqa.github.io/isort/)
+[![Code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4?style=flat-square&logo=prettier&logoColor=white)](https://github.com/prettier/prettier)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?style=flat-square&logo=pre-commit&logoColor=white)](https://pre-commit.com/)
+[![Codacy](https://img.shields.io/codacy/grade/2e92427e47744f4aaa8d2867b470840f?style=flat-square&logo=codacy&logoColor=white)](https://app.codacy.com/gh/Ajimaru/OctoPrint-AutoConnectPlus/dashboard)
+[![Coverage](https://img.shields.io/codecov/c/github/Ajimaru/OctoPrint-AutoConnectPlus?style=flat-square&logo=codecov&logoColor=white)](https://codecov.io/gh/Ajimaru/OctoPrint-AutoConnectPlus)
+
+### 🔄 Release
+
+[![Versioning: PEP 440](https://img.shields.io/badge/versioning-PEP%20440-blue?style=flat-square&logo=python&logoColor=white)](https://peps.python.org/pep-0440/)
+[![Release date](https://img.shields.io/github/release-date/Ajimaru/OctoPrint-AutoConnectPlus?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/releases)
+[![Maintenance](https://img.shields.io/maintenance/yes/2026?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/graphs/commit-activity)
+
+### 📊 Activity
+
+[![Open issues](https://img.shields.io/github/issues/Ajimaru/OctoPrint-AutoConnectPlus?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/issues?q=is%3Aissue%20state%3Aopen)
+[![Closed issues](https://img.shields.io/github/issues-closed-raw/Ajimaru/OctoPrint-AutoConnectPlus?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/issues?q=is%3Aissue%20state%3Aclosed)
+[![Open PRs](https://img.shields.io/github/issues-pr/Ajimaru/OctoPrint-AutoConnectPlus?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/pulls?q=is%3Apr%20is%3Aopen)
+[![Closed PRs](https://img.shields.io/github/issues-pr-closed/Ajimaru/OctoPrint-AutoConnectPlus?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/pulls?q=is%3Apr%20is%3Aclosed)
+[![Last commit](https://img.shields.io/github/last-commit/Ajimaru/OctoPrint-AutoConnectPlus/main?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/commits/main)
+[![Commit activity](https://img.shields.io/github/commit-activity/y/Ajimaru/OctoPrint-AutoConnectPlus?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/graphs/commit-activity)
+[![Contributors](https://img.shields.io/github/contributors/Ajimaru/OctoPrint-AutoConnectPlus?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/graphs/contributors)
+
+### 🧾 Metadata
+
+![Code size](https://img.shields.io/github/languages/code-size/Ajimaru/OctoPrint-AutoConnectPlus?style=flat-square&logo=github&logoColor=white)
+[![Security policy](https://img.shields.io/badge/security-policy-blue?style=flat-square&logo=github&logoColor=white)](SECURITY.md)
+![Languages](https://img.shields.io/github/languages/count/Ajimaru/OctoPrint-AutoConnectPlus?style=flat-square&logo=github&logoColor=white)
+![Top language](https://img.shields.io/github/languages/top/Ajimaru/OctoPrint-AutoConnectPlus?style=flat-square&logo=github&logoColor=white)
+
+</details>
+<!-- markdownlint-enable MD033 -->
+
+---
+
+![Stars](https://img.shields.io/github/stars/Ajimaru/OctoPrint-AutoConnectPlus?style=social&logo=github)
+![Forks](https://img.shields.io/github/forks/Ajimaru/OctoPrint-AutoConnectPlus?style=social&logo=github)
+![Watchers](https://img.shields.io/github/watchers/Ajimaru/OctoPrint-AutoConnectPlus?style=social&logo=github)
+
+**Like this plugin?** ⭐ Star the repo and share it with the OctoPrint community!
