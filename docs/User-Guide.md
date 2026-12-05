@@ -6,6 +6,8 @@ keeps trying until the printer is connected, and starts again after every discon
 works over serial on OctoPrint 1.x and 2.x, and through any OctoPrint 2.0 connector
 (Moonraker, Bambu, ...). Settings are described on the [Configuration](Configuration.md) page.
 
+The interface follows OctoPrint's language setting; English and German are included.
+
 ## How it works
 
 ```mermaid

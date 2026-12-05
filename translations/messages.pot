@@ -1,14 +1,15 @@
-# Translations template for PROJECT.
-# Copyright (C) 2026 ORGANIZATION
-# This file is distributed under the same license as the PROJECT project.
+# Translations template for OctoPrint-AutoConnectPlus.
+# Copyright (C) 2026 The OctoPrint Project
+# This file is distributed under the same license as the
+# OctoPrint-AutoConnectPlus project.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PROJECT VERSION\n"
-"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 19:38+0100\n"
+"Project-Id-Version: OctoPrint-AutoConnectPlus 0.1.1\n"
+"Report-Msgid-Bugs-To: i18n@octoprint.org\n"
+"POT-Creation-Date: 2026-12-05 08:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +17,17 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
+
+#: octoprint_autoconnectplus/static/js/autoconnectplus.js:25
+msgid "AutoConnectPlus error"
+msgstr ""
+
+#: octoprint_autoconnectplus/static/js/autoconnectplus.js:27
+#, python-format
+msgid ""
+"%(plugins)s is also enabled. Disable one of the reconnect plugins to "
+"prevent competing reconnect attempts."
+msgstr ""
 
 #: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:4
 msgid ""
@@ -47,15 +59,15 @@ msgstr ""
 msgid "Retry interval (seconds)"
 msgstr ""
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:40
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:42
 msgid "How often to attempt a reconnect while the printer is disconnected."
 msgstr ""
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:46
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:48
 msgid "Forced serial port"
 msgstr ""
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:51
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:54
 msgid ""
 "Serial connections only. Optional. Used only when OctoPrint's serial port"
 " is unset or AUTO."
