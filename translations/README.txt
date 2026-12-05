@@ -1,9 +1,10 @@
-Your plugin's translations reside here. This plugin uses pyproject.toml for
-packaging, so translations are managed with pybabel (Babel) directly rather than
-via setup.py commands. The most common workflow:
+Your plugin's translations reside here. They are managed with pybabel (Babel)
+directly; run the commands from the repository root.
 
 Extract translatable strings into the template (messages.pot):
-    pybabel extract -F babel.cfg -o translations/messages.pot octoprint_autoconnectplus
+    pybabel extract -F babel.cfg -o translations/messages.pot \
+        --msgid-bugs-address=i18n@octoprint.org \
+        --copyright-holder="The OctoPrint Project" .
 
 Create a new locale catalog (e.g. de):
     pybabel init -i translations/messages.pot -d translations -l de
@@ -14,9 +15,10 @@ Update an existing catalog after the template changed:
 Compile catalogs into the .mo files OctoPrint loads at runtime:
     pybabel compile -d translations -l de
 
-To bundle a translation with the plugin (so it ships with it), the compiled
-catalog must live under octoprint_autoconnectplus/translations/<locale>/LC_MESSAGES/.
-Copy the compiled .po/.mo there, e.g.:
+To bundle a translation with the plugin, copy the catalog and the compiled
+file to octoprint_autoconnectplus/translations/<locale>/LC_MESSAGES/. Templates use
+the .mo; OctoPrint reads the JavaScript strings from the .po, so both are
+needed:
     mkdir -p octoprint_autoconnectplus/translations/de/LC_MESSAGES
     cp translations/de/LC_MESSAGES/messages.{po,mo} \
        octoprint_autoconnectplus/translations/de/LC_MESSAGES/

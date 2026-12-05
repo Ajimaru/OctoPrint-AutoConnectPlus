@@ -22,12 +22,14 @@ $(function () {
         }
 
         new PNotify({
-            title: "AutoConnectPlus error",
-            text:
-                plugins.join(" and ") +
-                " is also enabled. Disable " +
-                "one of the reconnect plugins to prevent competing " +
-                "reconnect attempts.",
+            title: gettext("AutoConnectPlus error"),
+            text: _.sprintf(
+                gettext(
+                    "%(plugins)s is also enabled. Disable one of the reconnect " +
+                        "plugins to prevent competing reconnect attempts."
+                ),
+                {plugins: plugins.join(" / ")}
+            ),
             type: "error",
             hide: false
         });
