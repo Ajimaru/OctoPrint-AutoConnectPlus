@@ -60,7 +60,8 @@ flowchart TB
   `on_settings_migrate`.
 - **Reachability:** the connector path calls `connection_preconditions_met` and then probes
   the host's TCP port (`CONNECTOR_DEFAULT_PORTS`: Moonraker 7125, Bambu 8883) with a 1.5 s
-  timeout, so an offline printer does not flood the log.
+  timeout, so an offline printer does not flood the log. `_note_waiting` logs one line per
+  wait once it lasts longer than `WAIT_NOTICE_SECONDS`.
 
 ## OctoPrint 1.x and 2.x
 

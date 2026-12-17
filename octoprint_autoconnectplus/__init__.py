@@ -15,6 +15,7 @@ from __future__ import annotations
 import logging
 import os
 import socket
+import time
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _pkg_version
 from typing import TYPE_CHECKING, Any, Protocol
@@ -75,6 +76,10 @@ MAX_BACKOFF_TICKS = 15
 # so an unreachable host does not stall the retry timer.
 REACHABILITY_TIMEOUT = 1.5
 
+# Seconds of waiting for an unreachable printer after which the log says so, once
+# per wait. A printer that is only starting up stays unmentioned.
+WAIT_NOTICE_SECONDS = 60.0
+
 # Default TCP port to probe per connector when parameters lack one (moonraker:
 # HTTP/API 7125, bambu: MQTT/TLS 8883). Connectors not listed skip the probe.
 CONNECTOR_DEFAULT_PORTS = {
@@ -120,6 +125,10 @@ class AutoConnectPlusPlugin(
         self._failures = 0
         # timer ticks to skip before the next attempt (backoff)
         self._skip_ticks = 0
+        # since when the printer is waited for (monotonic), and whether the log
+        # says so already
+        self._waiting_since: float | None = None
+        self._waiting_noted = False
 
     # ------------------------------------------------------------------ #
     # Settings accessors
@@ -192,12 +201,34 @@ class AutoConnectPlusPlugin(
         self._warned_keys.clear()
         self._failures = 0
         self._skip_ticks = 0
+        self._end_waiting()
 
     def _register_failure(self):
         """Record a failed attempt and grow the backoff: each consecutive
         failure skips one more tick, capped at MAX_BACKOFF_TICKS."""
         self._failures += 1
         self._skip_ticks = min(self._failures, MAX_BACKOFF_TICKS)
+
+    def _note_waiting(self, reason: str):
+        """Record that the printer cannot be reached right now. The log stays quiet
+        about it for a while, then tells once, so a wait that never ends does not
+        look like a plugin that does nothing."""
+        now = time.monotonic()
+        if self._waiting_since is None:
+            self._waiting_since = now
+        waited = now - self._waiting_since
+        if self._waiting_noted or waited < WAIT_NOTICE_SECONDS:
+            self._logger.debug(f"{reason}, waiting")
+            return
+        self._waiting_noted = True
+        self._logger.info(
+            f"{reason} for {waited:.0f} s, still waiting. This is normal while the "
+            f"printer is off; the connection follows once it answers"
+        )
+
+    def _end_waiting(self):
+        self._waiting_since = None
+        self._waiting_noted = False
 
     # ------------------------------------------------------------------ #
     # Retry timer
@@ -311,9 +342,10 @@ class AutoConnectPlusPlugin(
             return False
 
         if not self._serial_port_present(port):
-            self._logger.debug(f"Port {port} not present yet, waiting")
+            self._note_waiting(f"Serial port {port} not present")
             return False
 
+        self._end_waiting()
         self._logger.info(f"Attempting to connect to {port} with profile {profile}")
         self._printer.connect(port=port, profile=profile)
         return True
@@ -369,9 +401,9 @@ class AutoConnectPlusPlugin(
         # optional precondition check (best-effort; proceed if it errors out)
         try:
             if not connector_cls.connection_preconditions_met(parameters):
-                self._logger.debug(
+                self._note_waiting(
                     f"Preconditions for '{connector}' not met "
-                    f"(host unreachable or parameters incomplete), skipping"
+                    f"(host unknown or parameters incomplete)"
                 )
                 return False
         except Exception:  # pylint: disable=broad-exception-caught
@@ -384,9 +416,18 @@ class AutoConnectPlusPlugin(
         # with "No route to host". Probe the TCP port first and just wait if
         # unreachable, keeping the retry quiet.
         if not self._host_reachable(connector, parameters):
-            self._logger.debug(f"Host for '{connector}' not reachable yet, waiting")
+            reason = f"No answer from the '{connector}' printer"
+            if connector == "bambu":
+                # Its broker takes only very few connections, so a lost one that
+                # lingers keeps the next out although the printer is on.
+                reason += (
+                    " (if it is on, a lost connection may still occupy it: "
+                    "restarting OctoPrint closes that)"
+                )
+            self._note_waiting(reason)
             return False
 
+        self._end_waiting()
         self._logger.info(
             f"Attempting to connect via '{connector}' with profile {profile}"
         )

@@ -26,7 +26,8 @@ stateDiagram-v2
 - Before each attempt the plugin checks that the printer can be reached: the serial port
   must exist (checked without opening it, so boards that reset on open are not reset
   twice), or the connector's preconditions must pass and its host must answer on the TCP
-  port. An unreachable printer is skipped quietly; the timer keeps waiting.
+  port. An unreachable printer is skipped quietly; the timer keeps waiting, and after a
+  minute the log says so once.
 - Every failed connect attempt adds one more skipped interval before the next try, up to 15
   intervals (about 80 seconds with the default 5 s). A successful connect resets the
   backoff and stops the timer.
@@ -60,6 +61,12 @@ All plugin activity is logged to `octoprint.log` under `octoprint.plugins.autoco
 
 Disable AutoConnectPlus, PortRetry or PortRetryPlus so that only one reconnect plugin is
 active.
+
+### The log says *still waiting*, but the printer is on
+
+The printer does not answer on its port. A Bambu printer takes only very few connections: a
+lost one that still lingers in OctoPrint keeps the next out. Restart OctoPrint, and if that
+does not help the printer. A print goes on meanwhile, as the printer runs it by itself.
 
 ### Nothing reconnects at all
 
