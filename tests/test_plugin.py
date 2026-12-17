@@ -18,6 +18,7 @@ import octoprint_autoconnectplus
 from octoprint_autoconnectplus import (
     CONNECTOR_DEFAULT_PORTS,
     MAX_BACKOFF_TICKS,
+    WAIT_NOTICE_SECONDS,
     AutoConnectPlusPlugin,
 )
 
@@ -309,6 +310,95 @@ def test_connector_waits_while_host_unreachable(plugin, connector_framework):
     with mock.patch.object(plugin, "_host_reachable", return_value=False):
         assert plugin._connect_connector("moonraker", "_default") is False
     plugin._printer.connect.assert_not_called()
+
+
+# --------------------------------------------------------------------- #
+# Waiting for an unreachable printer
+# --------------------------------------------------------------------- #
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """Let the test set the plugin's clock: clock.now = seconds."""
+    fake = mock.Mock(now=1000.0)
+    monkeypatch.setattr(octoprint_autoconnectplus.time, "monotonic", lambda: fake.now)
+    return fake
+
+
+def infos(plugin):
+    return [call.args[0] for call in plugin._logger.info.call_args_list]
+
+
+def test_a_long_wait_is_logged_once(plugin, connector_framework, clock):
+    connector_framework.registry["moonraker"] = FakeConnector
+    set_preferred(plugin, "moonraker", {"host": "printer.local"})
+    with mock.patch.object(plugin, "_host_reachable", return_value=False):
+        for _ in range(5):
+            assert plugin._connect_connector("moonraker", "_default") is False
+            clock.now += WAIT_NOTICE_SECONDS / 4
+            if clock.now < 1000 + WAIT_NOTICE_SECONDS:
+                assert infos(plugin) == []
+        for _ in range(50):
+            plugin._connect_connector("moonraker", "_default")
+            clock.now += 5
+
+    [message] = infos(plugin)
+    assert message.startswith("No answer from the 'moonraker' printer for 60 s")
+    assert "printer.local" not in message
+
+
+def test_a_new_wait_is_logged_again(plugin, connector_framework, clock):
+    connector_framework.registry["moonraker"] = FakeConnector
+    set_preferred(plugin, "moonraker", {"host": "printer.local"})
+
+    def wait():
+        with mock.patch.object(plugin, "_host_reachable", return_value=False):
+            plugin._connect_connector("moonraker", "_default")
+            clock.now += WAIT_NOTICE_SECONDS
+            plugin._connect_connector("moonraker", "_default")
+
+    wait()
+    plugin.on_event("Connected", {})
+    wait()
+    with mock.patch.object(plugin, "_host_reachable", return_value=True):
+        plugin._connect_connector("moonraker", "_default")
+    wait()
+
+    assert len([m for m in infos(plugin) if "still waiting" in m]) == 3
+
+
+def test_a_waiting_bambu_names_a_lingering_connection(plugin, connector_framework, clock):
+    connector_framework.registry["bambu"] = FakeConnector
+    set_preferred(plugin, "bambu", {"host": "printer.local"})
+    with mock.patch.object(plugin, "_host_reachable", return_value=False):
+        plugin._connect_connector("bambu", "_default")
+        clock.now += WAIT_NOTICE_SECONDS
+        plugin._connect_connector("bambu", "_default")
+
+    [message] = infos(plugin)
+    assert "restarting OctoPrint" in message
+
+
+def test_a_missing_serial_port_and_unmet_preconditions_are_logged_too(
+    plugin, connector_framework, clock
+):
+    set_preferred(plugin, "serial", {"port": "/dev/ttyUSB0"})
+    with mock.patch("serial.tools.list_ports.comports", new=comports_returning()):
+        plugin._connect_serial("_default")
+        clock.now += WAIT_NOTICE_SECONDS
+        plugin._connect_serial("_default")
+    plugin.on_event("Connected", {})
+
+    connector_framework.registry["moonraker"] = FakeConnector
+    FakeConnector.preconditions = False
+    set_preferred(plugin, "moonraker", {})
+    plugin._connect_connector("moonraker", "_default")
+    clock.now += WAIT_NOTICE_SECONDS
+    plugin._connect_connector("moonraker", "_default")
+
+    waiting = [m for m in infos(plugin) if "still waiting" in m]
+    assert waiting[0].startswith("Serial port /dev/ttyUSB0 not present")
+    assert waiting[1].startswith("Preconditions for 'moonraker' not met")
 
 
 # --------------------------------------------------------------------- #
