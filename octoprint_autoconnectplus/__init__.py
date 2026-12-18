@@ -330,7 +330,7 @@ class AutoConnectPlusPlugin(
             # resets it on success, else attempts back off progressively.
             if attempted:
                 self._register_failure()
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             self._logger.error(f"Exception in do_auto_connect {get_exception_string()}")
             self._register_failure()
 
@@ -360,7 +360,7 @@ class AutoConnectPlusPlugin(
         """
         try:
             available = {info.device for info in list_ports.comports()}
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             return True
 
         if port in available:
@@ -406,7 +406,7 @@ class AutoConnectPlusPlugin(
                     f"(host unknown or parameters incomplete)"
                 )
                 return False
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             self._logger.debug(
                 f"Precondition check for '{connector}' raised, attempting connect anyway"
             )
@@ -476,7 +476,7 @@ class AutoConnectPlusPlugin(
                 if plugin_manager.get_plugin_info(identifier, require_enabled=True)
                 is not None
             ]
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             # Plugin discovery must never prevent the settings API from
             # returning the detected connection.
             return []
