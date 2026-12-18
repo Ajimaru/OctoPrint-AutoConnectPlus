@@ -6,7 +6,8 @@
 """AutoConnectPlus OctoPrint plugin.
 
 Auto-(re)connects the printer over serial, Moonraker or Bambu connectors,
-retrying on a configurable interval with exponential backoff.
+retrying on a configurable interval and skipping one more interval after each
+failed attempt (at most 15).
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from __future__ import annotations
 import logging
 import os
 import socket
+import time
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _pkg_version
 from typing import TYPE_CHECKING, Any, Protocol
@@ -74,6 +76,10 @@ MAX_BACKOFF_TICKS = 15
 # so an unreachable host does not stall the retry timer.
 REACHABILITY_TIMEOUT = 1.5
 
+# Seconds of waiting for an unreachable printer after which the log says so, once
+# per wait. A printer that is only starting up stays unmentioned.
+WAIT_NOTICE_SECONDS = 60.0
+
 # Default TCP port to probe per connector when parameters lack one (moonraker:
 # HTTP/API 7125, bambu: MQTT/TLS 8883). Connectors not listed skip the probe.
 CONNECTOR_DEFAULT_PORTS = {
@@ -119,6 +125,10 @@ class AutoConnectPlusPlugin(
         self._failures = 0
         # timer ticks to skip before the next attempt (backoff)
         self._skip_ticks = 0
+        # since when the printer is waited for (monotonic), and whether the log
+        # says so already
+        self._waiting_since: float | None = None
+        self._waiting_noted = False
 
     # ------------------------------------------------------------------ #
     # Settings accessors
@@ -191,12 +201,34 @@ class AutoConnectPlusPlugin(
         self._warned_keys.clear()
         self._failures = 0
         self._skip_ticks = 0
+        self._end_waiting()
 
     def _register_failure(self):
         """Record a failed attempt and grow the backoff: each consecutive
         failure skips one more tick, capped at MAX_BACKOFF_TICKS."""
         self._failures += 1
         self._skip_ticks = min(self._failures, MAX_BACKOFF_TICKS)
+
+    def _note_waiting(self, reason: str):
+        """Record that the printer cannot be reached right now. The log stays quiet
+        about it for a while, then tells once, so a wait that never ends does not
+        look like a plugin that does nothing."""
+        now = time.monotonic()
+        if self._waiting_since is None:
+            self._waiting_since = now
+        waited = now - self._waiting_since
+        if self._waiting_noted or waited < WAIT_NOTICE_SECONDS:
+            self._logger.debug(f"{reason}, waiting")
+            return
+        self._waiting_noted = True
+        self._logger.info(
+            f"{reason} for {waited:.0f} s, still waiting. This is normal while the "
+            f"printer is off; the connection follows once it answers"
+        )
+
+    def _end_waiting(self):
+        self._waiting_since = None
+        self._waiting_noted = False
 
     # ------------------------------------------------------------------ #
     # Retry timer
@@ -299,9 +331,7 @@ class AutoConnectPlusPlugin(
             if attempted:
                 self._register_failure()
         except Exception:  # pylint: disable=broad-exception-caught
-            self._logger.error(
-                f"Exception in do_auto_connect {get_exception_string()}"
-            )
+            self._logger.error(f"Exception in do_auto_connect {get_exception_string()}")
             self._register_failure()
 
     def _connect_serial(self, profile: str) -> bool:
@@ -312,12 +342,11 @@ class AutoConnectPlusPlugin(
             return False
 
         if not self._serial_port_present(port):
-            self._logger.debug(f"Port {port} not present yet, waiting")
+            self._note_waiting(f"Serial port {port} not present")
             return False
 
-        self._logger.info(
-            f"Attempting to connect to {port} with profile {profile}"
-        )
+        self._end_waiting()
+        self._logger.info(f"Attempting to connect to {port} with profile {profile}")
         self._printer.connect(port=port, profile=profile)
         return True
 
@@ -372,15 +401,14 @@ class AutoConnectPlusPlugin(
         # optional precondition check (best-effort; proceed if it errors out)
         try:
             if not connector_cls.connection_preconditions_met(parameters):
-                self._logger.debug(
+                self._note_waiting(
                     f"Preconditions for '{connector}' not met "
-                    f"(host unreachable or parameters incomplete), skipping"
+                    f"(host unknown or parameters incomplete)"
                 )
                 return False
         except Exception:  # pylint: disable=broad-exception-caught
             self._logger.debug(
-                f"Precondition check for '{connector}' raised, "
-                f"attempting connect anyway"
+                f"Precondition check for '{connector}' raised, attempting connect anyway"
             )
 
         # Connector preconditions only resolve the hostname, so a literal IP
@@ -388,17 +416,22 @@ class AutoConnectPlusPlugin(
         # with "No route to host". Probe the TCP port first and just wait if
         # unreachable, keeping the retry quiet.
         if not self._host_reachable(connector, parameters):
-            self._logger.debug(
-                f"Host for '{connector}' not reachable yet, waiting"
-            )
+            reason = f"No answer from the '{connector}' printer"
+            if connector == "bambu":
+                # Its broker takes only very few connections, so a lost one that
+                # lingers keeps the next out although the printer is on.
+                reason += (
+                    " (if it is on, a lost connection may still occupy it: "
+                    "restarting OctoPrint closes that)"
+                )
+            self._note_waiting(reason)
             return False
 
+        self._end_waiting()
         self._logger.info(
             f"Attempting to connect via '{connector}' with profile {profile}"
         )
-        self._printer.connect(
-            connector=connector, parameters=parameters, profile=profile
-        )
+        self._printer.connect(connector=connector, parameters=parameters, profile=profile)
         return True
 
     def _host_reachable(self, connector: str, parameters: dict) -> bool:
@@ -420,9 +453,7 @@ class AutoConnectPlusPlugin(
             return True
 
         try:
-            with socket.create_connection(
-                (host, port), timeout=REACHABILITY_TIMEOUT
-            ):
+            with socket.create_connection((host, port), timeout=REACHABILITY_TIMEOUT):
                 return True
         except OSError:
             return False
@@ -442,9 +473,7 @@ class AutoConnectPlusPlugin(
             return [
                 name
                 for identifier, name in plugin_names.items()
-                if plugin_manager.get_plugin_info(
-                    identifier, require_enabled=True
-                )
+                if plugin_manager.get_plugin_info(identifier, require_enabled=True)
                 is not None
             ]
         except Exception:  # pylint: disable=broad-exception-caught
@@ -461,9 +490,13 @@ class AutoConnectPlusPlugin(
 
         if self._is_serial_connector(connector):
             target = self.serial_port or ""
-            warning = "" if target else (
-                "No serial port detected yet; set one in OctoPrint's "
-                "connection dialog or configure a forced port below."
+            warning = (
+                ""
+                if target
+                else (
+                    "No serial port detected yet; set one in OctoPrint's "
+                    "connection dialog or configure a forced port below."
+                )
             )
             return {
                 "label": label,
@@ -483,9 +516,7 @@ class AutoConnectPlusPlugin(
                 "No preferred connection stored. Connect once via OctoPrint's "
                 "connection dialog so AutoConnectPlus knows what to reconnect."
             )
-        elif ConnectedPrinter is not None and (
-            ConnectedPrinter.find(connector) is None
-        ):
+        elif ConnectedPrinter is not None and (ConnectedPrinter.find(connector) is None):
             warning = (
                 f"Connector '{connector}' is not installed. Install the "
                 "matching connector plugin."
@@ -552,9 +583,19 @@ class AutoConnectPlusPlugin(
                 user="ajimaru",
                 repo="OctoPrint-AutoConnectPlus",
                 current=self._plugin_version,
+                # Pre-releases are offered only on the pre-release channel; its key must
+                # differ from the stable branch, or OctoPrint treats the channel as stable.
+                stable_branch=dict(name="Stable", branch="main", commitish=["main"]),
+                prerelease_branches=[
+                    dict(
+                        name="Pre-release",
+                        branch="prerelease",
+                        commitish=["main", "dev"],
+                    )
+                ],
                 pip=(
                     "https://github.com/ajimaru/OctoPrint-AutoConnectPlus"
-                    "/archive/{target}.zip"
+                    "/archive/{target_version}.zip"
                 ),
             )
         )
@@ -589,16 +630,13 @@ __plugin_name__ = "AutoConnectPlus"
 # Match the entry-point key so the runtime identifier is explicit (otherwise
 # defaults to the package name).
 __plugin_identifier__ = "autoconnectplus"
-__plugin_author__ = (
-    "ajimaru, based on work from vehystrix and hprombex"
-)
+__plugin_author__ = "ajimaru, based on work from vehystrix and hprombex"
 __plugin_description__ = (
-    "Automatically reconnects the printer over serial, Moonraker or Bambu "
-    "connectors"
+    "Automatically reconnects the printer over serial, Moonraker or Bambu connectors"
 )
 __plugin_url__ = "https://github.com/ajimaru/OctoPrint-AutoConnectPlus"
 __plugin_license__ = "AGPL-3.0-or-later"
-__plugin_pythoncompat__ = ">=3.9,<4"
+__plugin_pythoncompat__ = ">=3.9,<3.16"
 
 # Single source of truth is pyproject.toml; read it back from the installed
 # package metadata so the version is never duplicated by hand.
@@ -619,6 +657,5 @@ def __plugin_load__():
     module_globals = globals()
     module_globals["__plugin_implementation__"] = plugin
     module_globals["__plugin_hooks__"] = {
-        "octoprint.plugin.softwareupdate.check_config":
-            plugin.get_update_information,
+        "octoprint.plugin.softwareupdate.check_config": plugin.get_update_information,
     }

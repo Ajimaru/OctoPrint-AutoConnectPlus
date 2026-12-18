@@ -18,6 +18,7 @@ import octoprint_autoconnectplus
 from octoprint_autoconnectplus import (
     CONNECTOR_DEFAULT_PORTS,
     MAX_BACKOFF_TICKS,
+    WAIT_NOTICE_SECONDS,
     AutoConnectPlusPlugin,
 )
 
@@ -143,9 +144,7 @@ def test_serial_port_not_cached(plugin):
     assert plugin.serial_port == "/dev/ttyUSB1"
 
 
-def test_serial_port_reads_legacy_path_without_connector_framework(
-    plugin, monkeypatch
-):
+def test_serial_port_reads_legacy_path_without_connector_framework(plugin, monkeypatch):
     # OctoPrint 1.x: no printerConnection.preferred, serial.port is native.
     monkeypatch.setattr(octoprint_autoconnectplus, "ConnectedPrinter", None)
     plugin._settings.globals["serial"] = {"port": "/dev/ttyUSB0"}
@@ -237,9 +236,7 @@ def test_connect_serial_connects_when_port_present(plugin):
 
 def test_connect_serial_waits_while_port_absent(plugin):
     set_preferred(plugin, "serial", {"port": "/dev/ttyUSB0"})
-    with mock.patch(
-        "serial.tools.list_ports.comports", new=comports_returning()
-    ):
+    with mock.patch("serial.tools.list_ports.comports", new=comports_returning()):
         assert plugin._connect_serial("_default") is False
     plugin._printer.connect.assert_not_called()
 
@@ -257,9 +254,7 @@ def test_serial_port_present_resolves_symlinks(plugin, tmp_path):
 
 
 def test_serial_port_present_optimistic_on_enumeration_error(plugin):
-    with mock.patch(
-        "serial.tools.list_ports.comports", side_effect=OSError("boom")
-    ):
+    with mock.patch("serial.tools.list_ports.comports", side_effect=OSError("boom")):
         assert plugin._serial_port_present("/dev/ttyUSB0") is True
 
 
@@ -300,9 +295,7 @@ def test_connector_connects_when_reachable(plugin, connector_framework):
     )
 
 
-def test_connector_connects_despite_precondition_error(
-    plugin, connector_framework
-):
+def test_connector_connects_despite_precondition_error(plugin, connector_framework):
     connector_framework.registry["moonraker"] = FakeConnector
     FakeConnector.raise_on_preconditions = True
     set_preferred(plugin, "moonraker", {"host": "printer.local"})
@@ -317,6 +310,95 @@ def test_connector_waits_while_host_unreachable(plugin, connector_framework):
     with mock.patch.object(plugin, "_host_reachable", return_value=False):
         assert plugin._connect_connector("moonraker", "_default") is False
     plugin._printer.connect.assert_not_called()
+
+
+# --------------------------------------------------------------------- #
+# Waiting for an unreachable printer
+# --------------------------------------------------------------------- #
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """Let the test set the plugin's clock: clock.now = seconds."""
+    fake = mock.Mock(now=1000.0)
+    monkeypatch.setattr(octoprint_autoconnectplus.time, "monotonic", lambda: fake.now)
+    return fake
+
+
+def infos(plugin):
+    return [call.args[0] for call in plugin._logger.info.call_args_list]
+
+
+def test_a_long_wait_is_logged_once(plugin, connector_framework, clock):
+    connector_framework.registry["moonraker"] = FakeConnector
+    set_preferred(plugin, "moonraker", {"host": "printer.local"})
+    with mock.patch.object(plugin, "_host_reachable", return_value=False):
+        for _ in range(5):
+            assert plugin._connect_connector("moonraker", "_default") is False
+            clock.now += WAIT_NOTICE_SECONDS / 4
+            if clock.now < 1000 + WAIT_NOTICE_SECONDS:
+                assert infos(plugin) == []
+        for _ in range(50):
+            plugin._connect_connector("moonraker", "_default")
+            clock.now += 5
+
+    [message] = infos(plugin)
+    assert message.startswith("No answer from the 'moonraker' printer for 60 s")
+    assert "printer.local" not in message
+
+
+def test_a_new_wait_is_logged_again(plugin, connector_framework, clock):
+    connector_framework.registry["moonraker"] = FakeConnector
+    set_preferred(plugin, "moonraker", {"host": "printer.local"})
+
+    def wait():
+        with mock.patch.object(plugin, "_host_reachable", return_value=False):
+            plugin._connect_connector("moonraker", "_default")
+            clock.now += WAIT_NOTICE_SECONDS
+            plugin._connect_connector("moonraker", "_default")
+
+    wait()
+    plugin.on_event("Connected", {})
+    wait()
+    with mock.patch.object(plugin, "_host_reachable", return_value=True):
+        plugin._connect_connector("moonraker", "_default")
+    wait()
+
+    assert len([m for m in infos(plugin) if "still waiting" in m]) == 3
+
+
+def test_a_waiting_bambu_names_a_lingering_connection(plugin, connector_framework, clock):
+    connector_framework.registry["bambu"] = FakeConnector
+    set_preferred(plugin, "bambu", {"host": "printer.local"})
+    with mock.patch.object(plugin, "_host_reachable", return_value=False):
+        plugin._connect_connector("bambu", "_default")
+        clock.now += WAIT_NOTICE_SECONDS
+        plugin._connect_connector("bambu", "_default")
+
+    [message] = infos(plugin)
+    assert "restarting OctoPrint" in message
+
+
+def test_a_missing_serial_port_and_unmet_preconditions_are_logged_too(
+    plugin, connector_framework, clock
+):
+    set_preferred(plugin, "serial", {"port": "/dev/ttyUSB0"})
+    with mock.patch("serial.tools.list_ports.comports", new=comports_returning()):
+        plugin._connect_serial("_default")
+        clock.now += WAIT_NOTICE_SECONDS
+        plugin._connect_serial("_default")
+    plugin.on_event("Connected", {})
+
+    connector_framework.registry["moonraker"] = FakeConnector
+    FakeConnector.preconditions = False
+    set_preferred(plugin, "moonraker", {})
+    plugin._connect_connector("moonraker", "_default")
+    clock.now += WAIT_NOTICE_SECONDS
+    plugin._connect_connector("moonraker", "_default")
+
+    waiting = [m for m in infos(plugin) if "still waiting" in m]
+    assert waiting[0].startswith("Serial port /dev/ttyUSB0 not present")
+    assert waiting[1].startswith("Preconditions for 'moonraker' not met")
 
 
 # --------------------------------------------------------------------- #
@@ -342,10 +424,7 @@ def test_host_reachable_optimistic_without_host_or_port(plugin):
     with mock.patch("socket.create_connection") as create:
         assert plugin._host_reachable("moonraker", {}) is True
         assert plugin._host_reachable("unknown", {"host": "h"}) is True
-        assert (
-            plugin._host_reachable("unknown", {"host": "h", "port": "nan"})
-            is True
-        )
+        assert plugin._host_reachable("unknown", {"host": "h", "port": "nan"}) is True
     create.assert_not_called()
 
 
@@ -368,9 +447,7 @@ def test_do_auto_connect_backs_off_after_attempt(plugin):
 
 
 def test_do_auto_connect_backs_off_on_exception(plugin):
-    with mock.patch.object(
-        plugin, "_connect_serial", side_effect=RuntimeError("boom")
-    ):
+    with mock.patch.object(plugin, "_connect_serial", side_effect=RuntimeError("boom")):
         plugin.do_auto_connect()
     assert plugin._skip_ticks == 1
     plugin._logger.error.assert_called_once()
@@ -438,9 +515,7 @@ def test_detected_connection_warns_when_both_portretry_plugins_are_enabled(
     assert plugin_manager.get_plugin_info.call_count == 2
 
 
-def test_detected_connection_connector_with_default_port(
-    plugin, connector_framework
-):
+def test_detected_connection_connector_with_default_port(plugin, connector_framework):
     connector_framework.registry["moonraker"] = FakeConnector
     set_preferred(plugin, "moonraker", {"host": "printer.local"})
     detected = plugin._detected_connection()
@@ -449,17 +524,13 @@ def test_detected_connection_connector_with_default_port(
     assert detected["warning"] == ""
 
 
-def test_detected_connection_warns_without_stored_host(
-    plugin, connector_framework
-):
+def test_detected_connection_warns_without_stored_host(plugin, connector_framework):
     set_preferred(plugin, "moonraker", {})
     detected = plugin._detected_connection()
     assert "No preferred connection stored" in detected["warning"]
 
 
-def test_detected_connection_warns_when_connector_missing(
-    plugin, connector_framework
-):
+def test_detected_connection_warns_when_connector_missing(plugin, connector_framework):
     set_preferred(plugin, "bambu", {"host": "printer.local"})
     detected = plugin._detected_connection()
     assert "not installed" in detected["warning"]
@@ -523,9 +594,7 @@ def save_settings(plugin):
         with mock.patch.object(
             octoprint.plugin.SettingsPlugin,
             "on_settings_save",
-            side_effect=lambda _self, data: plugin._settings.plugin.update(
-                data
-            ),
+            side_effect=lambda _self, data: plugin._settings.plugin.update(data),
             autospec=True,
         ):
             return plugin.on_settings_save(changes)
@@ -541,9 +610,7 @@ def test_settings_save_disable_stops_timer(plugin, save_settings):
     assert plugin._timer is None
 
 
-def test_settings_save_enable_starts_timer_when_disconnected(
-    plugin, save_settings
-):
+def test_settings_save_enable_starts_timer_when_disconnected(plugin, save_settings):
     plugin._settings.plugin["enabled"] = False
     with mock.patch("octoprint_autoconnectplus.RepeatedTimer") as timer_cls:
         save_settings({"enabled": True})
@@ -559,9 +626,7 @@ def test_settings_save_interval_change_restarts_timer(plugin, save_settings):
     timer_cls.return_value.start.assert_called_once()
 
 
-def test_settings_save_interval_change_no_restart_while_connected(
-    plugin, save_settings
-):
+def test_settings_save_interval_change_no_restart_while_connected(plugin, save_settings):
     plugin._printer.is_closed_or_error.return_value = False
     old_timer = mock.Mock()
     plugin._timer = old_timer

@@ -71,7 +71,5 @@ def test_connector_framework_survives_a_fresh_import():
     ),
 )
 def test_octoprint_imports_connected_printer_without_the_workaround():
-    result = _run_fresh(
-        "from octoprint.printer.connection import ConnectedPrinter"
-    )
+    result = _run_fresh("from octoprint.printer.connection import ConnectedPrinter")
     assert result.returncode == 0, result.stderr

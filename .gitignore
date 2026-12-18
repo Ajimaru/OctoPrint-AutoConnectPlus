@@ -7,5 +7,4 @@ dist
 *.egg*
 .DS_Store
 *.zip
-octoprint/*
 .venv/
