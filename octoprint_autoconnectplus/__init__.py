@@ -41,7 +41,7 @@ if TYPE_CHECKING:
 # connector support. tests/test_import_guard.py catches both a removal and the
 # day OctoPrint fixes the cycle; it is harmless on versions without the cycle.
 try:
-    import octoprint.filemanager  # noqa: F401
+    import octoprint.filemanager
     from octoprint.printer.connection import ConnectedPrinter
 except ImportError:
     ConnectedPrinter = None
@@ -330,7 +330,7 @@ class AutoConnectPlusPlugin(
             # resets it on success, else attempts back off progressively.
             if attempted:
                 self._register_failure()
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             self._logger.error(f"Exception in do_auto_connect {get_exception_string()}")
             self._register_failure()
 
@@ -360,7 +360,7 @@ class AutoConnectPlusPlugin(
         """
         try:
             available = {info.device for info in list_ports.comports()}
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             return True
 
         if port in available:
@@ -406,7 +406,7 @@ class AutoConnectPlusPlugin(
                     f"(host unknown or parameters incomplete)"
                 )
                 return False
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             self._logger.debug(
                 f"Precondition check for '{connector}' raised, attempting connect anyway"
             )
@@ -476,7 +476,7 @@ class AutoConnectPlusPlugin(
                 if plugin_manager.get_plugin_info(identifier, require_enabled=True)
                 is not None
             ]
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception:  # noqa: BLE001  # pylint: disable=broad-exception-caught
             # Plugin discovery must never prevent the settings API from
             # returning the detected connection.
             return []
@@ -543,11 +543,11 @@ class AutoConnectPlusPlugin(
     # ------------------------------------------------------------------ #
 
     def get_settings_defaults(self):
-        return dict(
-            enabled=True,
-            interval=5.0,
-            forced_port="",
-        )
+        return {
+            "enabled": True,
+            "interval": 5.0,
+            "forced_port": "",
+        }
 
     def get_settings_version(self):  # type: ignore[override]
         # Bump when the settings schema changes; pair with on_settings_migrate.
@@ -562,7 +562,7 @@ class AutoConnectPlusPlugin(
         # custom_bindings=True: the template is bound by this plugin's own
         # view model (see autoconnectplus.js), which exposes the settings view
         # model as `settings` plus the live detected-connection observables.
-        return [dict(type="settings", custom_bindings=True)]
+        return [{"type": "settings", "custom_bindings": True}]
 
     def is_template_autoescaped(self):  # type: ignore[override]
         # All expressions are plain text; nothing injects HTML, so autoescaping
@@ -570,35 +570,39 @@ class AutoConnectPlusPlugin(
         return True
 
     def get_assets(self):
-        return dict(js=["js/autoconnectplus.js"])
+        return {"js": ["js/autoconnectplus.js"]}
 
     def get_update_information(self):
         """Provide the softwareupdate check configuration for this plugin."""
-        return dict(
-            autoconnectplus=dict(
-                displayName=self._plugin_name,
-                displayVersion=self._plugin_version,
+        return {
+            "autoconnectplus": {
+                "displayName": self._plugin_name,
+                "displayVersion": self._plugin_version,
                 # use github release method of version check
-                type="github_release",
-                user="ajimaru",
-                repo="OctoPrint-AutoConnectPlus",
-                current=self._plugin_version,
+                "type": "github_release",
+                "user": "ajimaru",
+                "repo": "OctoPrint-AutoConnectPlus",
+                "current": self._plugin_version,
                 # Pre-releases are offered only on the pre-release channel; its key must
                 # differ from the stable branch, or OctoPrint treats the channel as stable.
-                stable_branch=dict(name="Stable", branch="main", commitish=["main"]),
-                prerelease_branches=[
-                    dict(
-                        name="Pre-release",
-                        branch="prerelease",
-                        commitish=["main", "dev"],
-                    )
+                "stable_branch": {
+                    "name": "Stable",
+                    "branch": "main",
+                    "commitish": ["main"],
+                },
+                "prerelease_branches": [
+                    {
+                        "name": "Pre-release",
+                        "branch": "prerelease",
+                        "commitish": ["main", "dev"],
+                    }
                 ],
-                pip=(
+                "pip": (
                     "https://github.com/ajimaru/OctoPrint-AutoConnectPlus"
                     "/archive/{target_version}.zip"
                 ),
-            )
-        )
+            }
+        }
 
     def on_settings_save(self, data) -> dict[Any, Any]:
         enabled = self._is_enabled()
