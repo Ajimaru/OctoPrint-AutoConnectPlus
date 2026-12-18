@@ -16,6 +16,11 @@ pytest                           # unit tests
 pre-commit run --all-files
 ```
 
+`pre-commit run --all-files` reports `don't commit to branch` as **Failed** while `main`,
+`master`, `dev` or `testing` is checked out: the `no-commit-to-branch` hook blocks direct
+commits to those branches on purpose. Work on a feature branch, or skip that hook for a
+one-off check: `SKIP=no-commit-to-branch pre-commit run --all-files`.
+
 The tests mock OctoPrint's printer and the connector framework, so they run against both
 OctoPrint 1.x and 2.x installs; CI covers both generations and every supported Python
 version (3.9–3.15).
