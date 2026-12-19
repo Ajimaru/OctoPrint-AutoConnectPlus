@@ -282,6 +282,12 @@ class AutoConnectPlusPlugin(
     # ------------------------------------------------------------------ #
 
     def on_event(self, event: str, payload: dict):
+        """Stop the retry timer on connect and start it again on disconnect.
+
+        Args:
+            event: OctoPrint event name.
+            payload: Event payload (unused).
+        """
         if event == Events.CONNECTED:
             self._logger.info("Printer connected, stopping timer")
             self._reset_failures()
@@ -535,6 +541,7 @@ class AutoConnectPlusPlugin(
         return flask.jsonify(self._detected_connection())
 
     def is_api_protected(self):  # type: ignore[override]
+        """Restrict the simple API to logged-in users."""
         # The response contains the printer's host/port; logged-in users only.
         return True
 
@@ -543,6 +550,7 @@ class AutoConnectPlusPlugin(
     # ------------------------------------------------------------------ #
 
     def get_settings_defaults(self):
+        """Return the default plugin settings."""
         return {
             "enabled": True,
             "interval": 5.0,
@@ -550,26 +558,31 @@ class AutoConnectPlusPlugin(
         }
 
     def get_settings_version(self):  # type: ignore[override]
+        """Return the current settings schema version."""
         # Bump when the settings schema changes; pair with on_settings_migrate.
         return 1
 
     def on_settings_migrate(self, target, current):
+        """Migrate settings between schema versions; there are no migrations yet."""
         # No migrations yet (v1 is the initial schema). Add per-version steps
         # here when bumping get_settings_version.
         pass
 
     def get_template_configs(self):
+        """Register the settings template with custom bindings."""
         # custom_bindings=True: the template is bound by this plugin's own
         # view model (see autoconnectplus.js), which exposes the settings view
         # model as `settings` plus the live detected-connection observables.
         return [{"type": "settings", "custom_bindings": True}]
 
     def is_template_autoescaped(self):  # type: ignore[override]
+        """Enable autoescaping for the plugin's templates."""
         # All expressions are plain text; nothing injects HTML, so autoescaping
         # is safe and silences OctoPrint's autoescape warning.
         return True
 
     def get_assets(self):
+        """Return the JavaScript assets of the settings view model."""
         return {"js": ["js/autoconnectplus.js"]}
 
     def get_update_information(self):
@@ -606,6 +619,14 @@ class AutoConnectPlusPlugin(
         }
 
     def on_settings_save(self, data) -> dict[Any, Any]:
+        """Save the settings and restart the retry timer when it is affected.
+
+        Toggling ``enabled`` starts or stops the timer; a changed interval restarts it
+        while the printer is disconnected.
+
+        Returns:
+            The settings diff returned by OctoPrint's ``SettingsPlugin``.
+        """
         enabled = self._is_enabled()
         interval = self._get_interval()
 

@@ -1,4 +1,4 @@
-/*
+/**
  * View model for OctoPrint-AutoConnectPlus
  *
  * The settings template uses custom_bindings=True and is bound to this view
