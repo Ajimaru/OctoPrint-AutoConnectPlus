@@ -376,6 +376,8 @@ def test_a_waiting_bambu_names_a_lingering_connection(plugin, connector_framewor
         plugin._connect_connector("bambu", "_default")
 
     [message] = infos(plugin)
+    assert "only a few MQTT connections" in message
+    assert "another program connected to it" in message
     assert "restarting OctoPrint" in message
 
 

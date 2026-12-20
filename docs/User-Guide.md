@@ -64,9 +64,12 @@ active.
 
 ### The log says *still waiting*, but the printer is on
 
-The printer does not answer on its port. A Bambu printer takes only very few connections: a
-lost one that still lingers in OctoPrint keeps the next out. Restart OctoPrint, and if that
-does not help the printer. A print goes on meanwhile, as the printer runs it by itself.
+The printer does not answer on its port. A Bambu printer accepts only a few MQTT connections
+at a time. Once they are taken, it does not answer the next one at all, although it still
+answers a ping. Another program connected to the printer, or a lost connection that still
+lingers in OctoPrint, can hold them. Close the other program's connection or restart
+OctoPrint, and if that does not help the printer. A print goes on meanwhile, as the printer
+runs it by itself.
 
 ### Nothing reconnects at all
 
