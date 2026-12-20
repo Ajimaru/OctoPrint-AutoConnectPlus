@@ -424,11 +424,14 @@ class AutoConnectPlusPlugin(
         if not self._host_reachable(connector, parameters):
             reason = f"No answer from the '{connector}' printer"
             if connector == "bambu":
-                # Its broker takes only very few connections, so a lost one that
-                # lingers keeps the next out although the printer is on.
+                # Its MQTT broker takes only a few connections at a time. Once another
+                # program or a lost connection that lingers holds them, it does not
+                # answer the next one at all, although the printer is on.
                 reason += (
-                    " (if it is on, a lost connection may still occupy it: "
-                    "restarting OctoPrint closes that)"
+                    " (if it is on: a Bambu printer accepts only a few MQTT connections "
+                    "at a time, another program connected to it or a lost connection "
+                    "that lingers may hold them; restarting OctoPrint closes a "
+                    "lingering one)"
                 )
             self._note_waiting(reason)
             return False
