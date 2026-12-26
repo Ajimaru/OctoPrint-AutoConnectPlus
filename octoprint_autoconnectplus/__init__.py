@@ -591,8 +591,11 @@ class AutoConnectPlusPlugin(
         return True
 
     def get_assets(self):
-        """Return the JavaScript assets of the settings view model."""
-        return {"js": ["js/autoconnectplus.js"]}
+        """Return the plugin's JavaScript and CSS assets."""
+        return {
+            "js": ["js/autoconnectplus.js", "js/settings_help.js"],
+            "css": ["css/settings_help.css"],
+        }
 
     def get_update_information(self):
         """Provide the softwareupdate check configuration for this plugin."""

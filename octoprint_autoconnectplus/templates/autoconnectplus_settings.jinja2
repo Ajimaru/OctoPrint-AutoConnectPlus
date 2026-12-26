@@ -1,3 +1,9 @@
+{# help(text): "?" icon with a help bubble, see static/js/settings_help.js. #}
+{% macro help(text) -%}
+    &nbsp;<span class="autoconnectplus_help"
+                tabindex="0"
+                role="note">?<span class="autoconnectplus_help_text">{{ text }}</span></span>
+{%- endmacro %}
 <h2 style="font-size: 26px">
     <img src="{{ url_for('plugin.autoconnectplus.static', filename='img/autoconnectplus.svg') }}"
          alt=""
@@ -19,50 +25,38 @@
             <label class="checkbox">
                 <input type="checkbox"
                        data-bind="checked: settings.settings.plugins.autoconnectplus.enabled">
-                {{ _("Enable automatic (re)connect") }}
+                {{ _("Enable automatic (re)connect") }}{{ help(_("When disabled, Auto Connect Plus stays idle and never reconnects the printer.")) }}
             </label>
-            <span class="help-block">
-                {{ _("When disabled, Auto Connect Plus stays idle and never reconnects the printer.") }}
-            </span>
         </div>
     </div>
 
     <div class="control-group">
-        <label class="control-label">{{ _("Detected connection") }}</label>
+        <label class="control-label">{{ _("Detected connection") }}{{ help(_("Read-only. Taken from OctoPrint's preferred connection.")) }}</label>
         <div class="controls">
             <span class="help-block" style="margin-top: 5px;">
                 <strong data-bind="text: detectedLabel"></strong><span data-bind="visible: detectedTarget"> — <span data-bind="text: detectedTarget"></span></span>
             </span>
             <span class="help-block text-warning"
                   data-bind="text: detectedWarning, visible: detectedWarning"></span>
-            <span class="help-block muted">
-                {{ _("Read-only. Taken from OctoPrint's preferred connection.") }}
-            </span>
         </div>
     </div>
 
     <div class="control-group">
-        <label class="control-label">{{ _("Retry interval (seconds)") }}</label>
+        <label class="control-label">{{ _("Retry interval (seconds)") }}{{ help(_("How often to attempt a reconnect while the printer is disconnected.")) }}</label>
         <div class="controls">
             <input type="number"
                    min="0.1"
                    step="0.1"
                    data-bind="value: settings.settings.plugins.autoconnectplus.interval">
-            <span class="help-block">
-                {{ _("How often to attempt a reconnect while the printer is disconnected.") }}
-            </span>
         </div>
     </div>
 
     <div class="control-group">
-        <label class="control-label">{{ _("Forced serial port") }}</label>
+        <label class="control-label">{{ _("Forced serial port") }}{{ help(_("Serial connections only. Optional. Used only when OctoPrint's serial port is unset or AUTO.")) }}</label>
         <div class="controls">
             <input type="text"
                    placeholder="/dev/ttyUSB0"
                    data-bind="value: settings.settings.plugins.autoconnectplus.forced_port">
-            <span class="help-block">
-                {{ _("Serial connections only. Optional. Used only when OctoPrint's serial port is unset or AUTO.") }}
-            </span>
         </div>
     </div>
 </form>
