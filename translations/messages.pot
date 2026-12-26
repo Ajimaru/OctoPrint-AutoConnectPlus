@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OctoPrint-AutoConnectPlus 0.1.1\n"
 "Report-Msgid-Bugs-To: i18n@octoprint.org\n"
-"POT-Creation-Date: 2026-12-05 08:48+0100\n"
+"POT-Creation-Date: 2026-12-26 11:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,7 +29,11 @@ msgid ""
 "prevent competing reconnect attempts."
 msgstr ""
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:4
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:8
+msgid "Version"
+msgstr ""
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:14
 msgid ""
 "AutoConnectPlus reconnects the printer using the connection you last "
 "configured in OctoPrint's connection dialog (serial, Moonraker, Bambu, "
@@ -37,37 +41,37 @@ msgid ""
 "there is nothing to duplicate here."
 msgstr ""
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:12
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:22
 msgid "Enable automatic (re)connect"
 msgstr ""
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:15
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:25
 msgid ""
 "When disabled, AutoConnectPlus stays idle and never reconnects the "
 "printer."
 msgstr ""
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:21
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:31
 msgid "Detected connection"
 msgstr ""
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:29
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:39
 msgid "Read-only. Taken from OctoPrint's preferred connection."
 msgstr ""
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:35
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:45
 msgid "Retry interval (seconds)"
 msgstr ""
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:42
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:52
 msgid "How often to attempt a reconnect while the printer is disconnected."
 msgstr ""
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:48
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:58
 msgid "Forced serial port"
 msgstr ""
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:54
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:64
 msgid ""
 "Serial connections only. Optional. Used only when OctoPrint's serial port"
 " is unset or AUTO."

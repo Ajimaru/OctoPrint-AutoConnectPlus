@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="AutoConnectPlus plugin icon">
+  <title>AutoConnectPlus</title>
+  <defs>
+    <radialGradient id="bg-grad" cx="30%" cy="70%" r="85%">
+      <stop offset="0%" stop-color="#161c23"/>
+      <stop offset="55%" stop-color="#080a0d"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+
+    <radialGradient id="core-glow" gradientUnits="userSpaceOnUse" cx="29" cy="35" r="24">
+      <stop offset="0%" stop-color="#6fb7ff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#6fb7ff" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="arc-grad" gradientUnits="userSpaceOnUse" x1="29" y1="15" x2="29" y2="55">
+      <stop offset="0%" stop-color="#a8d6ff"/>
+      <stop offset="45%" stop-color="#3a8dff"/>
+      <stop offset="100%" stop-color="#1d5fc4"/>
+    </linearGradient>
+
+    <linearGradient id="plug-grad" gradientUnits="userSpaceOnUse" x1="29" y1="30" x2="29" y2="40">
+      <stop offset="0%" stop-color="#5cb0ff"/>
+      <stop offset="100%" stop-color="#123a80"/>
+    </linearGradient>
+
+    <filter id="soft-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Black backdrop -->
+  <rect x="0" y="0" width="64" height="64" rx="13" fill="url(#bg-grad)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="12.25" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5"/>
+  <circle cx="29" cy="35" r="24" fill="url(#core-glow)"/>
+
+  <!-- Reconnect arrow around the plug -->
+  <g filter="url(#soft-glow)">
+    <path d="M46.39 30.34 A18 18 0 1 1 22.84 18.09" fill="none" stroke="url(#arc-grad)" stroke-width="4" stroke-linecap="round"/>
+    <polygon points="28.48,16.04 21.3,13.86 24.38,22.32" fill="#a8d6ff"/>
+  </g>
+
+  <!-- Plug -->
+  <g filter="url(#soft-glow)">
+    <rect x="24.2" y="24" width="2.8" height="7" rx="1.2" fill="#cfe4ff"/>
+    <rect x="31" y="24" width="2.8" height="7" rx="1.2" fill="#cfe4ff"/>
+    <rect x="21.5" y="30" width="15" height="10" rx="3" fill="url(#plug-grad)" stroke="#cfe4ff" stroke-opacity="0.45" stroke-width="1"/>
+    <rect x="26.8" y="39.5" width="4.4" height="4" rx="1" fill="#3a8dff"/>
+    <line x1="29" y1="43.5" x2="29" y2="47" stroke="#3a8dff" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Plus badge -->
+  <g filter="url(#soft-glow)">
+    <circle cx="47" cy="15" r="8.5" fill="#05070a"/>
+    <circle cx="47" cy="15" r="8.5" fill="none" stroke="#38d94a" stroke-opacity="0.8" stroke-width="1.6"/>
+    <path d="M47 10.5 V19.5 M42.5 15 H51.5" stroke="#5cf06a" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>
