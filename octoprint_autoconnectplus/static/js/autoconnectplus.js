@@ -22,7 +22,7 @@ $(function () {
         }
 
         new PNotify({
-            title: gettext("AutoConnectPlus error"),
+            title: gettext("Auto Connect Plus error"),
             text: _.sprintf(
                 gettext(
                     "%(plugins)s is also enabled. Disable one of the reconnect " +

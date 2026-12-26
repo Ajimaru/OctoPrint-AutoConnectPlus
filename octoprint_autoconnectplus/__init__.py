@@ -576,7 +576,13 @@ class AutoConnectPlusPlugin(
         # custom_bindings=True: the template is bound by this plugin's own
         # view model (see autoconnectplus.js), which exposes the settings view
         # model as `settings` plus the live detected-connection observables.
-        return [{"type": "settings", "custom_bindings": True}]
+        return [
+            {"type": "settings", "name": "Auto Connect Plus", "custom_bindings": True}
+        ]
+
+    def get_template_vars(self):
+        """Expose the plugin version to the settings header."""
+        return {"version": self._plugin_version}
 
     def is_template_autoescaped(self):  # type: ignore[override]
         """Enable autoescaping for the plugin's templates."""
@@ -585,8 +591,11 @@ class AutoConnectPlusPlugin(
         return True
 
     def get_assets(self):
-        """Return the JavaScript assets of the settings view model."""
-        return {"js": ["js/autoconnectplus.js"]}
+        """Return the plugin's JavaScript and CSS assets."""
+        return {
+            "js": ["js/autoconnectplus.js", "js/settings_help.js"],
+            "css": ["css/settings_help.css"],
+        }
 
     def get_update_information(self):
         """Provide the softwareupdate check configuration for this plugin."""

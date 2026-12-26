@@ -1,58 +1,109 @@
+{# help(text): "?" icon with a help bubble, see static/js/settings_help.js. #}
+{% macro help(text) -%}
+    &nbsp;<span class="autoconnectplus_help"
+                tabindex="0"
+                role="note">?<span class="autoconnectplus_help_text">{{ text }}</span></span>
+{%- endmacro %}
+<h2 style="font-size: 26px">
+    <img src="{{ url_for('plugin.autoconnectplus.static', filename='img/autoconnectplus.svg') }}"
+         alt=""
+         style="width: auto;
+                height: 32px;
+                vertical-align: calc(0.36em - 16px)">
+    Auto Connect Plus
+    <small style="font-size: 12px">{{ _("Version") }}: {{ plugin_autoconnectplus_version }}</small>
+</h2>
+<hr>
 <form class="form-horizontal">
-    <div class="alert alert-info">
-        <i class="fas fa-info-circle"></i>
-        {{ _("AutoConnectPlus reconnects the printer using the connection you last configured in OctoPrint's connection dialog (serial, Moonraker, Bambu, ...). The connection parameters are taken from OctoPrint directly, so there is nothing to duplicate here.") }}
-    </div>
+    <ul class="nav nav-tabs" id="autoconnectplus_settings_tabs">
+        <li class="active">
+            <a href="#autoconnectplus_settings_tab_settings"
+               data-toggle="tab">{{ _("Settings") }}</a>
+        </li>
+        <li>
+            <a href="#autoconnectplus_settings_tab_info"
+               data-toggle="tab">{{ _("Info") }}</a>
+        </li>
+    </ul>
+    <div class="tab-content">
+        <div class="tab-pane active" id="autoconnectplus_settings_tab_settings">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                {{ _("Auto Connect Plus reconnects the printer using the connection you last configured in OctoPrint's connection dialog (serial, Moonraker, Bambu, ...). The connection parameters are taken from OctoPrint directly, so there is nothing to duplicate here.") }}
+            </div>
 
-    <div class="control-group">
-        <div class="controls">
-            <label class="checkbox">
-                <input type="checkbox"
-                       data-bind="checked: settings.settings.plugins.autoconnectplus.enabled">
-                {{ _("Enable automatic (re)connect") }}
-            </label>
-            <span class="help-block">
-                {{ _("When disabled, AutoConnectPlus stays idle and never reconnects the printer.") }}
-            </span>
+            <h5 class="autoconnectplus_section">{{ _("Automatic reconnect") }}</h5>
+            <div class="control-group">
+                <div class="controls">
+                    <label class="checkbox">
+                        <input type="checkbox"
+                               data-bind="checked: settings.settings.plugins.autoconnectplus.enabled">
+                        {{ _("Enable automatic (re)connect") }}{{ help(_("When disabled, Auto Connect Plus stays idle and never reconnects the printer.")) }}
+                    </label>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">{{ _("Retry interval (seconds)") }}{{ help(_("How often to attempt a reconnect while the printer is disconnected.")) }}</label>
+                <div class="controls">
+                    <input type="number"
+                           min="0.1"
+                           step="0.1"
+                           data-bind="value: settings.settings.plugins.autoconnectplus.interval">
+                </div>
+            </div>
+
+            <h5 class="autoconnectplus_section">{{ _("Connection") }}</h5>
+            <div class="control-group">
+                <label class="control-label">{{ _("Detected connection") }}{{ help(_("Read-only. Taken from OctoPrint's preferred connection.")) }}</label>
+                <div class="controls">
+                    <span class="help-block" style="margin-top: 5px;">
+                        <strong data-bind="text: detectedLabel"></strong><span data-bind="visible: detectedTarget"> — <span data-bind="text: detectedTarget"></span></span>
+                    </span>
+                    <span class="help-block text-warning"
+                          data-bind="text: detectedWarning, visible: detectedWarning"></span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">{{ _("Forced serial port") }}{{ help(_("Serial connections only. Optional. Used only when OctoPrint's serial port is unset or AUTO.")) }}</label>
+                <div class="controls">
+                    <input type="text"
+                           placeholder="/dev/ttyUSB0"
+                           data-bind="value: settings.settings.plugins.autoconnectplus.forced_port">
+                </div>
+            </div>
         </div>
-    </div>
-
-    <div class="control-group">
-        <label class="control-label">{{ _("Detected connection") }}</label>
-        <div class="controls">
-            <span class="help-block" style="margin-top: 5px;">
-                <strong data-bind="text: detectedLabel"></strong><span data-bind="visible: detectedTarget"> — <span data-bind="text: detectedTarget"></span></span>
-            </span>
-            <span class="help-block text-warning"
-                  data-bind="text: detectedWarning, visible: detectedWarning"></span>
-            <span class="help-block muted">
-                {{ _("Read-only. Taken from OctoPrint's preferred connection.") }}
-            </span>
-        </div>
-    </div>
-
-    <div class="control-group">
-        <label class="control-label">{{ _("Retry interval (seconds)") }}</label>
-        <div class="controls">
-            <input type="number"
-                   min="0.1"
-                   step="0.1"
-                   data-bind="value: settings.settings.plugins.autoconnectplus.interval">
-            <span class="help-block">
-                {{ _("How often to attempt a reconnect while the printer is disconnected.") }}
-            </span>
-        </div>
-    </div>
-
-    <div class="control-group">
-        <label class="control-label">{{ _("Forced serial port") }}</label>
-        <div class="controls">
-            <input type="text"
-                   placeholder="/dev/ttyUSB0"
-                   data-bind="value: settings.settings.plugins.autoconnectplus.forced_port">
-            <span class="help-block">
-                {{ _("Serial connections only. Optional. Used only when OctoPrint's serial port is unset or AUTO.") }}
-            </span>
+        <div class="tab-pane" id="autoconnectplus_settings_tab_info">
+            <h5 class="autoconnectplus_section">{{ _("Documentation") }}</h5>
+            <ul>
+                <li>
+                    <a href="https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/wiki/Configuration"
+                       target="_blank"
+                       rel="noopener noreferrer">{{ _("Configuration") }}</a>:
+                    {{ _("what each setting does") }}
+                </li>
+                <li>
+                    <a href="https://github.com/Ajimaru/OctoPrint-AutoConnectPlus/wiki/User-Guide"
+                       target="_blank"
+                       rel="noopener noreferrer">{{ _("User Guide") }}</a>:
+                    {{ _("how to use the plugin") }}
+                </li>
+            </ul>
+            <h5 class="autoconnectplus_section">{{ _("About this fork") }}</h5>
+            <p>{{ _("This plugin builds on the work of its original maintainers:") }}</p>
+            <ul>
+                <li>
+                    {{ _("Forked from") }}: <a href="https://github.com/hprombex/OctoPrint-PortRetryPlus"
+                                               target="_blank"
+                                               rel="noopener noreferrer">OctoPrint-PortRetryPlus</a> – <strong>hprombex</strong>
+                </li>
+                <li>
+                    {{ _("Original") }}: <a href="https://github.com/vehystrix/OctoPrint-PortRetry"
+                                            target="_blank"
+                                            rel="noopener noreferrer">OctoPrint-PortRetry</a> – <strong>vehystrix</strong>
+                </li>
+            </ul>
         </div>
     </div>
 </form>

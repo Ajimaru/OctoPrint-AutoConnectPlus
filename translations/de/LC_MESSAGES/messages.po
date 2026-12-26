@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OctoPrint-AutoConnectPlus 0.1.1\n"
 "Report-Msgid-Bugs-To: ajimaru_gdr@pm.me\n"
-"POT-Creation-Date: 2026-12-05 08:48+0100\n"
+"POT-Creation-Date: 2026-12-26 15:27+0100\n"
 "PO-Revision-Date: 2026-06-18 18:30+0200\n"
 "Last-Translator: ajimaru <ajimaru_gdr@pm.me>\n"
 "Language: de\n"
@@ -20,8 +20,8 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: octoprint_autoconnectplus/static/js/autoconnectplus.js:25
-msgid "AutoConnectPlus error"
-msgstr "AutoConnectPlus-Fehler"
+msgid "Auto Connect Plus error"
+msgstr "Auto-Connect-Plus-Fehler"
 
 #: octoprint_autoconnectplus/static/js/autoconnectplus.js:27
 #, python-format
@@ -32,57 +32,113 @@ msgstr ""
 "%(plugins)s ist ebenfalls aktiviert. Deaktiviere eines der Reconnect-"
 "Plugins, damit sich die Verbindungsversuche nicht gegenseitig stören."
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:4
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:14
+msgid "Version"
+msgstr "Version"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:21
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:25
+msgid "Info"
+msgstr "Info"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:32
 msgid ""
-"AutoConnectPlus reconnects the printer using the connection you last "
+"Auto Connect Plus reconnects the printer using the connection you last "
 "configured in OctoPrint's connection dialog (serial, Moonraker, Bambu, "
 "...). The connection parameters are taken from OctoPrint directly, so "
 "there is nothing to duplicate here."
 msgstr ""
-"AutoConnectPlus verbindet den Drucker mit der Verbindung neu, die du "
+"Auto Connect Plus verbindet den Drucker mit der Verbindung neu, die du "
 "zuletzt im Verbindungsdialog von OctoPrint eingerichtet hast (Seriell, "
 "Moonraker, Bambu, …). Die Verbindungsparameter kommen direkt von "
 "OctoPrint, hier muss also nichts doppelt eingetragen werden."
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:12
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:35
+msgid "Automatic reconnect"
+msgstr "Automatisch verbinden"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:41
 msgid "Enable automatic (re)connect"
 msgstr "Automatisches (Wieder-)Verbinden aktivieren"
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:15
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:41
 msgid ""
-"When disabled, AutoConnectPlus stays idle and never reconnects the "
+"When disabled, Auto Connect Plus stays idle and never reconnects the "
 "printer."
 msgstr ""
-"Wenn deaktiviert, bleibt AutoConnectPlus untätig und verbindet den "
+"Wenn deaktiviert, bleibt Auto Connect Plus untätig und verbindet den "
 "Drucker nicht erneut."
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:21
-msgid "Detected connection"
-msgstr "Erkannte Verbindung"
-
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:29
-msgid "Read-only. Taken from OctoPrint's preferred connection."
-msgstr "Nur-Lesen. Wird aus der bevorzugten Verbindung von OctoPrint übernommen."
-
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:35
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:47
 msgid "Retry interval (seconds)"
 msgstr "Wiederholungsintervall (Sekunden)"
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:42
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:47
 msgid "How often to attempt a reconnect while the printer is disconnected."
 msgstr ""
 "Wie oft versucht wird, die Verbindung wiederherzustellen, während der "
 "Drucker getrennt ist."
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:48
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:56
+msgid "Connection"
+msgstr "Verbindung"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:58
+msgid "Detected connection"
+msgstr "Erkannte Verbindung"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:58
+msgid "Read-only. Taken from OctoPrint's preferred connection."
+msgstr "Nur-Lesen. Wird aus der bevorzugten Verbindung von OctoPrint übernommen."
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:69
 msgid "Forced serial port"
 msgstr "Erzwungener serieller Port"
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:54
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:69
 msgid ""
 "Serial connections only. Optional. Used only when OctoPrint's serial port"
 " is unset or AUTO."
 msgstr ""
 "Nur für serielle Verbindungen. Optional. Wird nur verwendet, wenn der "
 "serielle Port von OctoPrint nicht gesetzt oder AUTO ist."
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:78
+msgid "Documentation"
+msgstr "Dokumentation"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:83
+msgid "Configuration"
+msgstr "Konfiguration"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:84
+msgid "what each setting does"
+msgstr "was jede Einstellung bewirkt"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:89
+msgid "User Guide"
+msgstr "Benutzerhandbuch"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:90
+msgid "how to use the plugin"
+msgstr "wie das Plugin benutzt wird"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:93
+msgid "About this fork"
+msgstr "Über diesen Fork"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:94
+msgid "This plugin builds on the work of its original maintainers:"
+msgstr "Dieses Plugin baut auf der Arbeit der ursprünglichen Maintainer auf:"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:97
+msgid "Forked from"
+msgstr "Fork von"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:102
+msgid "Original"
+msgstr "Original"
 

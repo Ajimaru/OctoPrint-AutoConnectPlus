@@ -1,6 +1,6 @@
 # Development Guide
 
-How AutoConnectPlus is built and how to work on it. Function-level documentation generated
+How Auto Connect Plus is built and how to work on it. Function-level documentation generated
 from the docstrings and JSDoc comments is on the [Code Reference][code-reference] page.
 
 ## Setup
@@ -44,6 +44,7 @@ version (3.9–3.15).
 | `octoprint_autoconnectplus/__init__.py`                               | The whole plugin: retry timer, backoff, serial and connector connect paths, settings, simple API. |
 | `octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2` | Settings dialog, bound by the plugin's own view model (`custom_bindings=True`). |
 | `octoprint_autoconnectplus/static/js/autoconnectplus.js`              | View model; fetches the detected connection each time the settings open and warns about PortRetry. |
+| `octoprint_autoconnectplus/static/js/settings_help.js`                | The "?" icons with help texts in the settings (`help()` macro in the template).                    |
 | `tests/test_plugin.py`                                                | Unit tests with OctoPrint's printer and connector framework mocked.    |
 | `tests/test_import_guard.py`                                          | Watches the OctoPrint import cycle the plugin works around (see below). |
 | `translations/`                                                       | Babel catalogs (see `translations/README.txt`).                        |
@@ -104,7 +105,7 @@ will reconnect:
 ```
 
 `warning` explains why the connection cannot be used yet; `portretry_plugins` lists enabled
-PortRetry plugins that would compete with AutoConnectPlus.
+PortRetry plugins that would compete with Auto Connect Plus.
 
 ## Translations
 
