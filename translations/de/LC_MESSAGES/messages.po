@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OctoPrint-AutoConnectPlus 0.1.1\n"
 "Report-Msgid-Bugs-To: ajimaru_gdr@pm.me\n"
-"POT-Creation-Date: 2026-12-26 12:22+0100\n"
+"POT-Creation-Date: 2026-12-26 13:54+0100\n"
 "PO-Revision-Date: 2026-06-18 18:30+0200\n"
 "Last-Translator: ajimaru <ajimaru_gdr@pm.me>\n"
 "Language: de\n"
@@ -48,11 +48,15 @@ msgstr ""
 "Moonraker, Bambu, …). Die Verbindungsparameter kommen direkt von "
 "OctoPrint, hier muss also nichts doppelt eingetragen werden."
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:28
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:23
+msgid "Automatic reconnect"
+msgstr "Automatisch verbinden"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:29
 msgid "Enable automatic (re)connect"
 msgstr "Automatisches (Wieder-)Verbinden aktivieren"
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:28
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:29
 msgid ""
 "When disabled, Auto Connect Plus stays idle and never reconnects the "
 "printer."
@@ -60,29 +64,33 @@ msgstr ""
 "Wenn deaktiviert, bleibt Auto Connect Plus untätig und verbindet den "
 "Drucker nicht erneut."
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:34
-msgid "Detected connection"
-msgstr "Erkannte Verbindung"
-
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:34
-msgid "Read-only. Taken from OctoPrint's preferred connection."
-msgstr "Nur-Lesen. Wird aus der bevorzugten Verbindung von OctoPrint übernommen."
-
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:45
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:35
 msgid "Retry interval (seconds)"
 msgstr "Wiederholungsintervall (Sekunden)"
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:45
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:35
 msgid "How often to attempt a reconnect while the printer is disconnected."
 msgstr ""
 "Wie oft versucht wird, die Verbindung wiederherzustellen, während der "
 "Drucker getrennt ist."
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:55
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:44
+msgid "Connection"
+msgstr "Verbindung"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:46
+msgid "Detected connection"
+msgstr "Erkannte Verbindung"
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:46
+msgid "Read-only. Taken from OctoPrint's preferred connection."
+msgstr "Nur-Lesen. Wird aus der bevorzugten Verbindung von OctoPrint übernommen."
+
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:57
 msgid "Forced serial port"
 msgstr "Erzwungener serieller Port"
 
-#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:55
+#: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:57
 msgid ""
 "Serial connections only. Optional. Used only when OctoPrint's serial port"
 " is unset or AUTO."

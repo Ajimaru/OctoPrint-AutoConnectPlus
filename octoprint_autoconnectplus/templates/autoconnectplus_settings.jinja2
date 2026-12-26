@@ -20,6 +20,7 @@
         {{ _("Auto Connect Plus reconnects the printer using the connection you last configured in OctoPrint's connection dialog (serial, Moonraker, Bambu, ...). The connection parameters are taken from OctoPrint directly, so there is nothing to duplicate here.") }}
     </div>
 
+    <h5 class="autoconnectplus_section">{{ _("Automatic reconnect") }}</h5>
     <div class="control-group">
         <div class="controls">
             <label class="checkbox">
@@ -31,6 +32,17 @@
     </div>
 
     <div class="control-group">
+        <label class="control-label">{{ _("Retry interval (seconds)") }}{{ help(_("How often to attempt a reconnect while the printer is disconnected.")) }}</label>
+        <div class="controls">
+            <input type="number"
+                   min="0.1"
+                   step="0.1"
+                   data-bind="value: settings.settings.plugins.autoconnectplus.interval">
+        </div>
+    </div>
+
+    <h5 class="autoconnectplus_section">{{ _("Connection") }}</h5>
+    <div class="control-group">
         <label class="control-label">{{ _("Detected connection") }}{{ help(_("Read-only. Taken from OctoPrint's preferred connection.")) }}</label>
         <div class="controls">
             <span class="help-block" style="margin-top: 5px;">
@@ -38,16 +50,6 @@
             </span>
             <span class="help-block text-warning"
                   data-bind="text: detectedWarning, visible: detectedWarning"></span>
-        </div>
-    </div>
-
-    <div class="control-group">
-        <label class="control-label">{{ _("Retry interval (seconds)") }}{{ help(_("How often to attempt a reconnect while the printer is disconnected.")) }}</label>
-        <div class="controls">
-            <input type="number"
-                   min="0.1"
-                   step="0.1"
-                   data-bind="value: settings.settings.plugins.autoconnectplus.interval">
         </div>
     </div>
 
