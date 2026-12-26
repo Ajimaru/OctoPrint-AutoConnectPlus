@@ -7,7 +7,8 @@ already set up in OctoPrint. Set up and connect your printer once through OctoPr
 **connection dialog** (serial, Moonraker, Bambu, ...); from then on Auto Connect Plus reuses
 exactly that connection.
 
-The plugin settings are under **OctoPrint Settings → Auto Connect Plus**.
+The plugin settings are under **OctoPrint Settings → Auto Connect Plus**, on the **Settings**
+tab. The **Info** tab links to this wiki and names the original maintainers.
 
 <img src="../assets/img/settings.png" width="640" alt="Auto Connect Plus settings with a detected Moonraker connection">
 
