@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OctoPrint-AutoConnectPlus 0.1.1\n"
 "Report-Msgid-Bugs-To: ajimaru_gdr@pm.me\n"
-"POT-Creation-Date: 2026-12-26 11:13+0100\n"
+"POT-Creation-Date: 2026-12-26 11:23+0100\n"
 "PO-Revision-Date: 2026-06-18 18:30+0200\n"
 "Last-Translator: ajimaru <ajimaru_gdr@pm.me>\n"
 "Language: de\n"
@@ -20,8 +20,8 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: octoprint_autoconnectplus/static/js/autoconnectplus.js:25
-msgid "AutoConnectPlus error"
-msgstr "AutoConnectPlus-Fehler"
+msgid "Auto Connect Plus error"
+msgstr "Auto-Connect-Plus-Fehler"
 
 #: octoprint_autoconnectplus/static/js/autoconnectplus.js:27
 #, python-format
@@ -38,12 +38,12 @@ msgstr "Version"
 
 #: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:14
 msgid ""
-"AutoConnectPlus reconnects the printer using the connection you last "
+"Auto Connect Plus reconnects the printer using the connection you last "
 "configured in OctoPrint's connection dialog (serial, Moonraker, Bambu, "
 "...). The connection parameters are taken from OctoPrint directly, so "
 "there is nothing to duplicate here."
 msgstr ""
-"AutoConnectPlus verbindet den Drucker mit der Verbindung neu, die du "
+"Auto Connect Plus verbindet den Drucker mit der Verbindung neu, die du "
 "zuletzt im Verbindungsdialog von OctoPrint eingerichtet hast (Seriell, "
 "Moonraker, Bambu, …). Die Verbindungsparameter kommen direkt von "
 "OctoPrint, hier muss also nichts doppelt eingetragen werden."
@@ -54,10 +54,10 @@ msgstr "Automatisches (Wieder-)Verbinden aktivieren"
 
 #: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:25
 msgid ""
-"When disabled, AutoConnectPlus stays idle and never reconnects the "
+"When disabled, Auto Connect Plus stays idle and never reconnects the "
 "printer."
 msgstr ""
-"Wenn deaktiviert, bleibt AutoConnectPlus untätig und verbindet den "
+"Wenn deaktiviert, bleibt Auto Connect Plus untätig und verbindet den "
 "Drucker nicht erneut."
 
 #: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:31

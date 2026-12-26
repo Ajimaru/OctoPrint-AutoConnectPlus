@@ -1,7 +1,7 @@
 # User Guide
 
 OctoPrint can connect automatically once at startup, but it does not retry when that
-attempt fails and does not reconnect after a disconnect. AutoConnectPlus fills that gap: it
+attempt fails and does not reconnect after a disconnect. Auto Connect Plus fills that gap: it
 keeps trying until the printer is connected, and starts again after every disconnect. It
 works over serial on OctoPrint 1.x and 2.x, and through any OctoPrint 2.0 connector
 (Moonraker, Bambu, ...). Settings are described on the [Configuration](Configuration.md) page.
@@ -48,7 +48,7 @@ printers in that dialog is all it takes to change what gets reconnected.
 
 ## Only one reconnect plugin
 
-AutoConnectPlus detects the original **PortRetry** plugin (by vehystrix) and the
+Auto Connect Plus detects the original **PortRetry** plugin (by vehystrix) and the
 **PortRetryPlus** fork (by hprombex). If either is enabled at the same time, a permanent
 error toast appears after login, because both plugins would compete to reconnect the same
 printer. Installing them side by side is fine; running them side by side is not.
@@ -59,7 +59,7 @@ All plugin activity is logged to `octoprint.log` under `octoprint.plugins.autoco
 
 ### A permanent error toast mentions PortRetry
 
-Disable AutoConnectPlus, PortRetry or PortRetryPlus so that only one reconnect plugin is
+Disable Auto Connect Plus, PortRetry or PortRetryPlus so that only one reconnect plugin is
 active.
 
 ### The log says *still waiting*, but the printer is on

@@ -2,14 +2,14 @@
 
 # Configuration
 
-AutoConnectPlus has almost nothing to configure: it reconnects with the connection you
+Auto Connect Plus has almost nothing to configure: it reconnects with the connection you
 already set up in OctoPrint. Set up and connect your printer once through OctoPrint's normal
-**connection dialog** (serial, Moonraker, Bambu, ...); from then on AutoConnectPlus reuses
+**connection dialog** (serial, Moonraker, Bambu, ...); from then on Auto Connect Plus reuses
 exactly that connection.
 
-The plugin settings are under **OctoPrint Settings → AutoConnectPlus**.
+The plugin settings are under **OctoPrint Settings → Auto Connect Plus**.
 
-<img src="../assets/img/settings.png" width="640" alt="AutoConnectPlus settings with a detected Moonraker connection">
+<img src="../assets/img/settings.png" width="640" alt="Auto Connect Plus settings with a detected Moonraker connection">
 
 ## Settings
 
@@ -24,14 +24,14 @@ changing the interval starts it again if the printer is disconnected.
 
 ## Detected connection
 
-The **Detected connection** line shows what AutoConnectPlus will reconnect: the connection
+The **Detected connection** line shows what Auto Connect Plus will reconnect: the connection
 type and its target (serial port, or host and port). It is read-only and reloaded every time
 the dialog opens. It comes from OctoPrint's stored preferred connection
 (`printerConnection.preferred`), so there is nothing to enter twice. Above, a Klipper printer
 through the Moonraker Connector; below, a Bambu Lab printer through the Bambu Connector. A
 serial printer shows its port, e.g. `Serial — /dev/ttyUSB0`.
 
-<img src="../assets/img/settings-bambu.png" width="705" alt="Detected Bambu connection in the AutoConnectPlus settings">
+<img src="../assets/img/settings-bambu.png" width="705" alt="Detected Bambu connection in the Auto Connect Plus settings">
 
 A warning appears instead when the connection cannot be used yet:
 

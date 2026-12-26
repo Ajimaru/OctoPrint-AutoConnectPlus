@@ -18,7 +18,7 @@
 
 <!-- markdownlint-disable MD033 -->
 <p align="center">
-  <img src="assets/img/settings.png" width="640" alt="AutoConnectPlus settings with the detected connection">
+  <img src="assets/img/settings.png" width="640" alt="Auto Connect Plus settings with the detected connection">
   <br>
   <em>Settings – the connection to keep alive comes straight from OctoPrint</em>
 </p>

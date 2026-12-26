@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OctoPrint-AutoConnectPlus 0.1.1\n"
 "Report-Msgid-Bugs-To: i18n@octoprint.org\n"
-"POT-Creation-Date: 2026-12-26 11:13+0100\n"
+"POT-Creation-Date: 2026-12-26 11:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: octoprint_autoconnectplus/static/js/autoconnectplus.js:25
-msgid "AutoConnectPlus error"
+msgid "Auto Connect Plus error"
 msgstr ""
 
 #: octoprint_autoconnectplus/static/js/autoconnectplus.js:27
@@ -35,7 +35,7 @@ msgstr ""
 
 #: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:14
 msgid ""
-"AutoConnectPlus reconnects the printer using the connection you last "
+"Auto Connect Plus reconnects the printer using the connection you last "
 "configured in OctoPrint's connection dialog (serial, Moonraker, Bambu, "
 "...). The connection parameters are taken from OctoPrint directly, so "
 "there is nothing to duplicate here."
@@ -47,7 +47,7 @@ msgstr ""
 
 #: octoprint_autoconnectplus/templates/autoconnectplus_settings.jinja2:25
 msgid ""
-"When disabled, AutoConnectPlus stays idle and never reconnects the "
+"When disabled, Auto Connect Plus stays idle and never reconnects the "
 "printer."
 msgstr ""
 

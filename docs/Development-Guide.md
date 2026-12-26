@@ -1,6 +1,6 @@
 # Development Guide
 
-How AutoConnectPlus is built and how to work on it. Function-level documentation generated
+How Auto Connect Plus is built and how to work on it. Function-level documentation generated
 from the docstrings and JSDoc comments is on the [Code Reference][code-reference] page.
 
 ## Setup
@@ -104,7 +104,7 @@ will reconnect:
 ```
 
 `warning` explains why the connection cannot be used yet; `portretry_plugins` lists enabled
-PortRetry plugins that would compete with AutoConnectPlus.
+PortRetry plugins that would compete with Auto Connect Plus.
 
 ## Translations
 
